@@ -155,7 +155,7 @@ const struct button_mapping pf_context_buttons[] =
     || (CONFIG_KEYPAD == IPOD_3G_PAD) \
     || (CONFIG_KEYPAD == IPOD_4G_PAD)
     {PF_MENU,         BUTTON_MENU|BUTTON_REPEAT,  BUTTON_MENU},
-    {PF_QUIT,         BUTTON_MENU|BUTTON_REL,     BUTTON_MENU},
+    {PF_BACK,         BUTTON_MENU|BUTTON_REL,     BUTTON_MENU},
     {PF_SORTING_NEXT, BUTTON_SELECT|BUTTON_MENU,  BUTTON_NONE},
     {PF_SORTING_PREV, BUTTON_SELECT|BUTTON_PLAY,  BUTTON_NONE},
 #elif CONFIG_KEYPAD == MPIO_HD300_PAD
@@ -692,8 +692,8 @@ static void config_save(int cache_version, bool update_albumart)
 
 static void config_set_defaults(struct pf_config_t *cfg)
 {
-     cfg->slide_spacing = DISPLAY_WIDTH / 4;
-     cfg->center_margin = (LCD_WIDTH - DISPLAY_WIDTH) / 12;
+     cfg->slide_spacing = DISPLAY_WIDTH / 5;
+     cfg->center_margin = (LCD_WIDTH - DISPLAY_WIDTH) / 22;
      cfg->num_slides = 4;
      cfg->zoom = 100;
      cfg->show_fps = false;
@@ -1055,8 +1055,8 @@ static void init_reflect_table(void)
     int i;
     for (i = 0; i < REFLECT_HEIGHT; i++)
         reflect_table[i] =
-            (768 * (REFLECT_HEIGHT - i) + (5 * REFLECT_HEIGHT / 2)) /
-            (5 * REFLECT_HEIGHT);
+            (108 * (REFLECT_HEIGHT-i) * (REFLECT_HEIGHT-i)) /
+            (REFLECT_HEIGHT * REFLECT_HEIGHT);
 }
 
 
@@ -2961,7 +2961,7 @@ static void recalc_offsets(void)
                 pf_cfg.center_margin * PFREAL_ONE) * pf_cfg.zoom / 100;
     PFreal cosr, sinr;
 
-    itilt = 70 * IANGLE_MAX / 360;      /* approx. 70 degrees tilted */
+    itilt = 64 * IANGLE_MAX / 360;
     cosr = fcos(-itilt);
     sinr = fsin(-itilt);
     zo = CAM_DIST_R * 100 / pf_cfg.zoom - CAM_DIST_R +

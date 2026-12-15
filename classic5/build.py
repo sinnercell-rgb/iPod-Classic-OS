@@ -17,7 +17,7 @@ selector type: bar (gradient)
 line selector start color: 69B7F9
 line selector end color: 1266BC
 line selector text color: FFFFFF
-font: /.rockbox/fonts/18-Adobe-Helvetica-Bold.fnt
+font: /.rockbox/fonts/16-Adobe-Helvetica-Bold.fnt
 show icons: off
 scrollbar: off
 statusbar: top
@@ -45,6 +45,13 @@ def base(x,y):
     if y<25:return blend((255,255,255),(196,201,209),y/24)
     if y==25:return (143,150,159)
     return (255,255,255)
+def playing(x,y):
+    # Recessed track for the dynamic blue fill.
+    if 13<=x<=306 and 189<=y<=200:
+        if x in (13,306) or y in (189,200):return (158,167,176)
+        return blend((186,194,204),(244,247,250),(y-190)/9)
+    return base(x,y)
+put('wps/Classic5/playing.bmp',bmp(320,240,playing))
 def note(x,y):
     return ((x-32)**2/12**2+(y-78)**2/9**2<=1 or (x-72)**2/12**2+(y-70)**2/9**2<=1 or
         37<=x<=43 and 29<=y<=78 or 77<=x<=83 and 21<=y<=70 or 37<=x<=83 and 36<=y+x*.2<=48)
@@ -73,7 +80,55 @@ def symbol(x,y):
     if i==9:on=abs(Y)<5 and abs(X)<29 or abs(X+abs(Y)-30)<7 and abs(Y)<24
     colors=[(0,0,0),(101,75,185),(64,87,115),(6,143,146),(40,131,197),(208,54,67),(223,116,36),(29,106,179),(69,91,113),(16,144,122)]
     return (255,255,255) if on else blend(blend(colors[i],(255,255,255),.34),colors[i],y/107)
-put('wps/Classic5/icons.bmp',bmp(108,1188,symbol))
+def panel(x,y):
+    if x==0:return (151,159,168)
+    shade=max(0,29-5*x)
+    t=min(1,(y+0.12*x)/156)
+    c=blend((217,223,230),(255,255,255),t)
+    return tuple(n-shade for n in c)
+
+def polished(x,y):
+    i,y=divmod(y,108)
+    X,Y=x-54,y-54
+    d=math.hypot(max(abs(X)-35,0),max(abs(Y)-35,0))-11
+    bg=panel(16+x,28+y)
+    if d>0:
+        shadow=math.hypot(max(abs(X-1)-35,0),max(abs(Y-4)-35,0))-11
+        return blend(bg,(36,45,57),max(0,.31-.075*max(shadow,0)))
+    c=symbol(x,108*i+y)
+    if d> -1:return blend(c,(25,37,48),.48)
+    if d> -2:return blend(c,(255,255,255),.58 if Y<0 else .19)
+    if i==0:
+        # Compact disc with recessed hub and blue music notes.
+        r=math.hypot(X,Y)
+        if r<40:
+            angle=math.atan2(Y,X)
+            c=blend((153,171,192),(255,255,255),.5+.48*math.sin(4*angle+.04*r))
+            if r<12:c=(204,215,221)
+            if r<6:c=(64,85,110)
+            if 36<r<38:c=(213,222,230)
+        if note(x-3,y-5):c=(25,73,137)
+        if note(x-2,y-3):c=blend((88,175,250),(0,65,161),y/100)
+    if i==2 and c==(255,255,255):c=blend((255,255,255),(145,154,166),y/110)
+    if i==1 and c==(255,255,255):
+        c=[(250,176,49),(98,204,81),(54,155,251),(246,75,92)][int(X>0)+2*int(Y>0)]
+    if y<45+X*X/230:
+        return blend(c,(255,255,255),.29-.002*y)
+    return blend(c,(16,32,49),max(0,(y-69)*.003))
+def fallback(x,y):
+    if x<6 or x>=122:return (255,255,255)
+    top=3+(121-x)*9//116
+    h=122-2*top
+    v=y-top
+    if v<0 or v>h+26:return (255,255,255)
+    c=tile((x-6)*108//116,min(v,2*h-1-v)*108//h)
+    return c if v<h else blend((255,255,255),c,.3*((h+27-v)/27)**2)
+def progress(x,y):
+    return [(26,97,153),(159,219,255),(117,194,251),(91,175,246),(73,158,236),
+            (33,137,231),(16,123,223),(34,139,238),(68,158,245),(36,98,165)][y]
+put('wps/Classic5/progress.bmp',bmp(292,10,progress))
+put('wps/Classic5/icons.bmp',bmp(108,1188,polished))
+
 def battery(x,y):
     i,y=divmod(y,14)
     if (x<28 and (x in (0,27) or y in (0,13))) or (x>=28 and 4<=y<=9):
@@ -89,8 +144,8 @@ put('wps/Classic5/battery.bmp',bmp(30,154,battery))
 put('wps/Classic5/play.bmp',bmp(14,28,transport))
 put('rocks/demos/pictureflow_emptyslide.bmp',bmp(100,100,lambda x,y:tile(x+4,y+4)))
 put('wps/Classic5/header.bmp'  ,bmp(320,240,base))
-put('wps/Classic5/note.bmp',bmp(108,108,tile))
-put('wps/Classic5/panel.bmp',bmp(139,214,lambda x,y:(165,174,184) if x==0 else blend((209,215,223),(255,255,255),min(1,(y+0.18*x)/150))))
+put('wps/Classic5/note.bmp',bmp(128,150,fallback))
+put('wps/Classic5/panel.bmp',bmp(139,214,panel))
 for ext in ('sbs','wps'):put('wps/Classic5.'+ext,(here/('Classic5.'+ext)).read_bytes())
 if src.resolve() == dst.resolve(): raise ValueError("Choose a separate output archive")
 with zipfile.ZipFile(src) as z:

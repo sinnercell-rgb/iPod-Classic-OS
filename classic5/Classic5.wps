@@ -1,9 +1,10 @@
 %wd
-%X(header.bmp)
+%X(playing.bmp)
 %xl(B,battery.bmp,0,0,11)
 %xl(T,play.bmp,0,0,2)
 %Fl(2,12-Adobe-Helvetica.fnt)
 %Fl(3,16-Adobe-Helvetica-Bold.fnt)
+%Fl(4,18-Adobe-Helvetica-Bold.fnt)
 %xl(N,note.bmp)
 %?C<%Vd(a)|%Vd(b)>
 %V(40,4,240,20,3)
@@ -12,22 +13,22 @@
 %xd(B,%bl)
 %V(8,6,14,14,2)
 %?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
-%Vl(a,14,54,108,108,1)
-%Cl(0,0,108,108,c,c)
+%Vl(a,6,37,128,150,1)
+%Cl(0,0,116,116,c,c)
 %Cd
-%Vl(b,14,54,108,108,1)
+%Vl(b,6,37,128,150,1)
 %xd(N)
-%V(137,47,176,16,2)
+%V(140,47,173,16,2)
 %Vf(526579)%pp of %pe%ar%?if(%fc,=,FLAC)<LOSSLESS|%?if(%fc,=,ALAC)<LOSSLESS|>>
-%V(137,69,176,22,1)
+%V(140,69,173,22,4)
 %s%?it<%it|%fn>
-%V(137,95,176,20,3)
+%V(140,95,173,20,3)
 %s%?ia<%ia|%iA>
-%V(137,119,176,19,3)
+%V(140,119,173,19,3)
 %Vf(526579)%s%id
-%V(137,148,176,17,2)
+%V(140,148,173,17,2)
 %Vf(185EAC)%fc · %fb kbps · %fk kHz
 %V(14,190,292,10,2)
-%Vf(1B7FD6)%Vb(D0D8E2)%pb(0,0,292,10)
+%Vf(1B7FD6)%Vb(D0D8E2)%pb(0,0,292,10,progress.bmp)
 %V(14,207,292,20,3)
 %al%pc%ac%?mv(2)<Volume  %pv dB|>%ar-%pr

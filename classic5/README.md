@@ -1,9 +1,17 @@
-# Classic OS 5.0 Preview 2 for iPod Video
+# Classic OS 5.0 Preview 3 for iPod Video
 
 This is an experimental Rockbox fork. It requires a working iPod Video
 Rockbox bootloader. This package does not change it or Apple's firmware.
 Keep the whole current .rockbox folder, including its settings and library.
 See Install.txt for Mac installation and rollback.
+
+## Design
+This interpretation of the 2007 and later iPod classic uses Adobe Helvetica
+bitmap fonts, custom icons and the open-source PictureFlow renderer. It
+does not contain Apple firmware, Apple font binaries or Apple graphics.
+The 320 x 240 interface is designed for iPod Video. On Now Playing, the
+firmware draws a slanted sleeve and a fading reflection one row at a time.
+In Cover Flow, Menu goes from tracks to covers and then to the main menu.
 
 ## Controls
 
@@ -31,7 +39,7 @@ incompatible-pointer-types and int-conversion (-Wno-error for each).
 Source: https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/classic-os-5.0
 With an arm-elf-eabi toolchain on PATH, from the repository root:
 
-    export VERSION=Classic-5.0-P2
+    export VERSION=Classic-5.0-P3
     mkdir build-ipod && cd build-ipod
     ../tools/configure --target=ipodvideo --ram=32 --type=n
     make -j2 && make zip

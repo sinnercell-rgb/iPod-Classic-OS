@@ -16,8 +16,9 @@
 %Vl(p,181,26,139,214,1)
 %xd(P)
 %Vl(p,197,54,108,108,1)
-%?if(%LT,=,Cover Flow)<%xd(Nk)|%?if(%LT,=,Now Playing)<%xd(Nd)|%?if(%LT,=,Shortcuts)<%xd(Nj)|%?if(%LT,=,System)<%xd(Ni)|%?if(%LT,=,Playlists)<%xd(Nh)|%?if(%LT,=,FM Radio)<%xd(Ng)|%?if(%LT,=,Recording)<%xd(Nf)|%?if(%LT,=,Files)<%xd(Ne)|%?if(%LT,=,Resume Playback)<%xd(Nd)|%?if(%LT,=,Settings)<%xd(Nc)|%?if(%LT,=,Extras)<%xd(Nb)|%?if(%LT,=,Music)<%xd(Na)|%xd(Ni)>>>>>>>>>>>>
+%Cl(0,0,108,108,c,c)
+%?if(%LT,=,Cover Flow)<%xd(Nk)|%?if(%LT,=,Now Playing)<%?C<%Cd|%xd(Nd)>|%?if(%LT,=,Shortcuts)<%xd(Nj)|%?if(%LT,=,System)<%xd(Ni)|%?if(%LT,=,Playlists)<%xd(Nh)|%?if(%LT,=,FM Radio)<%xd(Ng)|%?if(%LT,=,Recording)<%xd(Nf)|%?if(%LT,=,Files)<%xd(Ne)|%?if(%LT,=,Resume Playback)<%xd(Nd)|%?if(%LT,=,Settings)<%xd(Nc)|%?if(%LT,=,Extras)<%xd(Nb)|%?if(%LT,=,Music)<%?C<%Cd|%xd(Na)>|%xd(Ni)>>>>>>>>>>>>
 %Vl(p,182,176,138,22,3)
 %Vf(314962)%ac%LT
-%Vl(row,0,3,176,22,1)
-%?Lc<%Vg(69B7F9,1266BC,FFFFFF)%Vs(gradient)|>%LT%ar%>
+%Vl(row,0,4,176,21,1)
+%?Lc<%Vg(69B7F9,1266BC,FFFFFF)%Vs(gradient)|> %LT%ar%>

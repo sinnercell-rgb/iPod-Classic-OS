@@ -1,4 +1,4 @@
-Classic OS 5.0 Preview 2  |  Mac installation for a working iPod Video Rockbox setup
+Classic OS 5.0 Preview 3  |  Mac installation for a working iPod Video Rockbox setup
 
 1. Open this extracted folder in Finder. Press Command + Shift + period
    to reveal .rockbox. Open it and check for rockbox.ipod and config.cfg.

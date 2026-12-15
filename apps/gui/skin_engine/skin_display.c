@@ -645,6 +645,49 @@ void draw_peakmeters(struct gui_wps *gwps, int line_number,
 #ifdef HAVE_ALBUMART
 /* Draw the album art bitmap from the given handle ID onto the given WPS.
    Call with clear = true to clear the bitmap instead of drawing it. */
+#if defined(IPOD_VIDEO) && LCD_STRIDEFORMAT == HORIZONTAL_STRIDE
+/* Project the cover onto a shallow tilted plane. Use one scanline so
+ * the 32 MB model never needs a second full-size image buffer. */
+static void classic_cover(struct screen *screen, const struct bitmap *bm)
+{
+    const fb_data *pixels = (const fb_data *)bm->data;
+    fb_data line[128];
+    int width = MIN(bm->width, 116), height = MIN(bm->height, 116);
+    if (width <= 0 || height <= 0) return;
+    for (int y = 0; y < 150; ++y)
+    {
+        for (int x = 0; x < 128; ++x)
+        {
+            int u = x - (128-width)/2;
+            int edge = 3 + (width-1-MAX(0,MIN(u,width-1)))*9/width;
+            int h = MAX(1, height*(122-2*edge)/116);
+            int top = (122-h)/2, bottom = top+h;
+            int dx = MAX(0,MAX(-u+2,u-width-1));
+            int dy = MAX(0,MAX(top-y+3,y-bottom-2));
+            int shade = MAX(0, 62-2*(dx*dx+dy*dy));
+            int g = 255-shade;
+            line[x] = LCD_RGBPACK(g,g,g);
+            if (u < 0 || u >= width || y < top) continue;
+            int depth = y-bottom;
+            int v = depth < 0 ? y-top : h-1-depth;
+            if (v < 0 || depth >= 27) continue;
+            int sy = v*height/h;
+            fb_data c = pixels[sy*bm->width+u];
+            if (depth < 0) line[x] = c;
+            else if (depth > 0)
+            {
+                int a = (27-depth)*(27-depth)*82/729;
+                int r = (FB_UNPACK_RED(c)*a + g*(256-a))>>8;
+                int green = (FB_UNPACK_GREEN(c)*a + g*(256-a))>>8;
+                int b = (FB_UNPACK_BLUE(c)*a + g*(256-a))>>8;
+                line[x] = LCD_RGBPACK(r, green, b);
+            }
+        }
+        screen->bitmap(line,0,y,128,1);
+    }
+}
+#endif
+
 void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
 {
     if (!gwps || !gwps->data || !gwps->display || handle_id < 0)
@@ -660,6 +703,16 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
     if (bufgetdata(handle_id, 0, (void *)&bmp) <= 0)
         return;
 
+#if defined(IPOD_VIDEO) && LCD_STRIDEFORMAT == HORIZONTAL_STRIDE
+    if (aa->width == 116 && aa->height == 116 &&
+        gwps->display->getwidth() == 128 && gwps->display->getheight() == 150 &&
+        !strcmp((const char *)global_settings.wps_file, "Classic5"))
+    {
+        if (clear) gwps->display->clear_viewport();
+        else classic_cover(gwps->display, bmp);
+        return;
+    }
+#endif
     short x = aa->x;
     short y = aa->y;
     short width = bmp->width;
