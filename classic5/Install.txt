@@ -1,0 +1,22 @@
+Classic OS 5.0 Preview 1  |  Mac installation for a working iPod Video Rockbox setup
+
+1. Open this extracted folder in Finder. Press Command + Shift + period
+   to reveal .rockbox. Open it and check for rockbox.ipod and config.cfg.
+2. Connect your iPod. Verify that its current .rockbox/rockbox-info.txt
+   says Target: ipodvideo. Stop if the target differs or is missing.
+3. Back up the entire current .rockbox folder to a separate folder on
+   your Mac. Confirm the copy contains rockbox.ipod. Back up your music.
+4. On the iPod, rename .rockbox to .rockbox_v4. If that name already exists,
+   choose a different unused name and keep a note of it. Leave any older
+   backups untouched.
+5. Copy this package's whole .rockbox folder to the top level of the iPod.
+   Do not merge folders. Leave iPod_Control and your music in place.
+   Check the iPod now contains .rockbox/rockbox.ipod and .rockbox/config.cfg.
+6. Eject safely, disconnect and hold Menu + Center until it restarts.
+   Look for OS 5, a blue selector and the split home screen. The boot logo
+   and Rockbox version number stay the same. Music may need reindexing.
+
+Rollback while the drive is mounted: rename the new .rockbox to an unused
+name such as .rockbox_v5_test, restore .rockbox_v4 to .rockbox, eject and
+restart. If you cannot mount the drive, do not erase or restore it in Finder.
+This is a simulator-tested preview. No bootloader or disk formatting needed.
