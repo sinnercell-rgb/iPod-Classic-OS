@@ -83,7 +83,7 @@ static void synclist_set(char*, int, int, int);
 struct paths { const char *name; const char *path; };
 static const struct paths paths[] = {
     {"Home",        ""HOME_DIR},
-    {"Rockbox",     ""ROCKBOX_DIR},
+    {"System",     ""ROCKBOX_DIR},
     {"Plugins",     ""PLUGIN_DIR},
     {"Codecs",      ""CODECS_DIR},
     {"WPS",         ""WPS_DIR},
@@ -103,7 +103,7 @@ static int testput_cols = 0;
 struct mainmenu { const char *name; void *menuid; int items;};
 static struct mainmenu mainmenu[M_LAST_ITEM] = {
 #define MENU_ITEM(ID, NAME, COUNT) [ID]{NAME, MENU_ID(ID), (int)COUNT}
-MENU_ITEM(M_ROOT, "Rockbox Info Plugin", M_LAST_ITEM),
+MENU_ITEM(M_ROOT, "System Details", M_LAST_ITEM),
 MENU_ITEM(M_PATHS, ID2P(LANG_SHOW_PATH), ARRAYLEN(paths)),
 MENU_ITEM(M_BUFFERS, ID2P(LANG_BUFFER_STAT), ARRAYLEN(m_buffer)),
 MENU_ITEM(M_BUTTONS, "Buttons", -1), /* Set at runtime in plugin_start: */

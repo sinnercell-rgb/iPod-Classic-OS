@@ -96,13 +96,13 @@
   desc: main menu title
   user: core
   <source>
-    *: "Rockbox"
+    *: "Classic OS"
   </source>
   <dest>
-    *: "Rockbox"
+    *: "Classic OS"
   </dest>
   <voice>
-    *: "Rockbox"
+    *: "Classic OS"
   </voice>
 </phrase>
 # First item will be shown when P2STR is passed a NULL pointer
@@ -401,13 +401,13 @@
   desc: in the main menu and the settings menu
   user: core
   <source>
-    *: "Database"
+    *: "Music Library"
   </source>
   <dest>
-    *: "Database"
+    *: "Music Library"
   </dest>
   <voice>
-    *: "Database"
+    *: "Music Library"
   </voice>
 </phrase>
 <phrase>
@@ -6010,13 +6010,13 @@
   desc: displayed topmost on the info screen and in the info menu
   user: core
   <source>
-    *: "Rockbox Info"
+    *: "iPod Info"
   </source>
   <dest>
-    *: "Rockbox Info"
+    *: "iPod Info"
   </dest>
   <voice>
-    *: "Rockbox Info"
+    *: "iPod Info"
   </voice>
 </phrase>
 <phrase>
@@ -6125,7 +6125,7 @@
 </phrase>
 <phrase>
   id: LANG_VERSION
-  desc: in the Rockbox Info screen
+  desc: in the iPod Info screen
   user: core
   <source>
     *: "Version"
@@ -14320,10 +14320,10 @@
   desc: main_menu_config plugin title
   user: core
   <source>
-    *: "Rockbox Main Menu Order"
+    *: "Main Menu Order"
   </source>
   <dest>
-    *: "Rockbox Main Menu Order"
+    *: "Main Menu Order"
   </dest>
   <voice>
     *: ""

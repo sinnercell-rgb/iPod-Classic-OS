@@ -120,10 +120,10 @@ static const struct usb_qualifier_descriptor __attribute__((aligned(2)))
 };
 
 static const struct usb_string_descriptor usb_string_iManufacturer =
-USB_STRING_INITIALIZER(u"Rockbox.org");
+USB_STRING_INITIALIZER(u"Classic OS");
 
 static const struct usb_string_descriptor usb_string_iProduct =
-USB_STRING_INITIALIZER(u"Rockbox media player");
+USB_STRING_INITIALIZER(u"Classic Music Player");
 
 static struct usb_string_descriptor usb_string_iSerial =
 USB_STRING_INITIALIZER(u"00000000000000000000000000000000000000000");

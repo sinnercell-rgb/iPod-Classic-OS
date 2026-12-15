@@ -682,7 +682,7 @@ enum plugin_status plugin_start(const void* parameter)
 #endif
                          (int)BUF_ELEMENTS);
 
-            rb->fdprintf(fd, "# Rockbox has been running for %02d:%02d:%02d\n",
+            rb->fdprintf(fd, "# Classic OS has been running for %02d:%02d:%02d\n",
                 HMS((unsigned)start_tick/HZ));
 
             rb->fdprintf(fd,
@@ -716,7 +716,7 @@ enum plugin_status plugin_start(const void* parameter)
         rb->fdprintf(fd,
             "# Battery bench run for %s version %s\n\n"
             ,MODEL_NAME,rb->rbversion);
-        rb->fdprintf(fd, "# Rockbox has been running for %02d:%02d:%02d\n",
+        rb->fdprintf(fd, "# Classic OS has been running for %02d:%02d:%02d\n",
             HMS((unsigned)start_tick/HZ));
         rb->close(fd);
     }

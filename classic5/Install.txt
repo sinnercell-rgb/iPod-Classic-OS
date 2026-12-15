@@ -1,4 +1,4 @@
-Classic OS 5.0 Preview 1  |  Mac installation for a working iPod Video Rockbox setup
+Classic OS 5.0 Preview 2  |  Mac installation for a working iPod Video Rockbox setup
 
 1. Open this extracted folder in Finder. Press Command + Shift + period
    to reveal .rockbox. Open it and check for rockbox.ipod and config.cfg.
@@ -13,8 +13,11 @@ Classic OS 5.0 Preview 1  |  Mac installation for a working iPod Video Rockbox s
    Do not merge folders. Leave iPod_Control and your music in place.
    Check the iPod now contains .rockbox/rockbox.ipod and .rockbox/config.cfg.
 6. Eject safely, disconnect and hold Menu + Center until it restarts.
-   Look for OS 5, a blue selector and the split home screen. The boot logo
-   and Rockbox version number stay the same. Music may need reindexing.
+   Look for the iPod title, green battery and blue selection bar.
+7. Choose Music, select Initialize Now if prompted and wait for scanning.
+   Restart when requested and confirm Update Now to complete indexing.
+   Cover Flow needs indexed music. Put cover.jpg in each album folder
+   before opening Cover Flow. Tracks without artwork use a note tile.
 
 Rollback while the drive is mounted: rename the new .rockbox to an unused
 name such as .rockbox_v5_test, restore .rockbox_v4 to .rockbox, eject and

@@ -33,7 +33,7 @@ static const struct opt_items noyes_text[] = {
 
 static const struct opt_items backlight_settings_text[] = {
     { "Always Off", -1 },
-    { "Use Rockbox Setting", -1 },
+    { "Use System Setting", -1 },
     { "Always On", -1 }
 };
 

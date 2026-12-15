@@ -1543,7 +1543,7 @@ static bool chip8_run(const char* file)
     rb->lcd_puts(0, 0, "SChip8 Emulator");
     rb->lcd_puts(0, 1, "    (c) by     ");
     rb->lcd_puts(0, 2, "Marcel de Kogel");
-    rb->lcd_puts(0, 3, "    Rockbox:   ");
+    rb->lcd_puts(0, 3, "    Classic:   ");
     rb->lcd_puts(0, 4, "  Blueloop/Fdy ");
     rb->lcd_puts(0, 5, "---------------");
     ok = chip8_init(file);

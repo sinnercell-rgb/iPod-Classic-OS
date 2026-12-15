@@ -697,7 +697,7 @@ static void config_set_defaults(struct pf_config_t *cfg)
      cfg->num_slides = 4;
      cfg->zoom = 100;
      cfg->show_fps = false;
-     cfg->auto_wps = 0;
+     cfg->auto_wps = 2;
      cfg->last_album = 0;
      cfg->backlight_mode = 0;
      cfg->resize = true;
@@ -2104,6 +2104,16 @@ static bool get_albumart_for_index_from_db(const int slide_index, char *buf,
  */
 static void draw_splashscreen(unsigned char * buf_tmp, size_t buf_tmp_size)
 {
+#ifdef IPOD_VIDEO
+    (void)buf_tmp;
+    (void)buf_tmp_size;
+    rb->lcd_set_background(LCD_RGBPACK(10,12,16));
+    rb->lcd_set_foreground(LCD_RGBPACK(255,255,255));
+    rb->lcd_clear_display();
+    int width, height;
+    rb->lcd_getstringsize("Cover Flow", &width, &height);
+    rb->lcd_putsxy((LCD_WIDTH-width)/2,34,"Cover Flow");
+#else
     struct screen* display = rb->screens[SCREEN_MAIN];
 #if FB_DATA_SZ > 1
     ALIGN_BUFFER(buf_tmp, buf_tmp_size, sizeof(fb_data));
@@ -2140,6 +2150,7 @@ static void draw_splashscreen(unsigned char * buf_tmp, size_t buf_tmp_size)
 #endif
     }
 
+#endif
     rb->lcd_update();
 }
 
@@ -2327,11 +2338,11 @@ static bool create_albumart_cache(void)
         if (rb->button_get(false) > BUTTON_NONE)
             return true;
     }
-    if ( aa_cache.slides == 0 ) {
-        /* Warn the user that we couldn't find any albumart */
-        rb->splash(2*HZ, ID2P(LANG_NO_ALBUMART_FOUND));
+    /* The empty slide is available even when every album lacks a cover. */
+    if (!aa_cache.slides && pf_idx.album_ct)
+        rb->splash(HZ, "Add cover.jpg in each album folder");
+    if (!pf_idx.album_ct)
         return false;
-    }
     return true;
 }
 
@@ -3612,7 +3623,7 @@ static int settings_menu(void)
     int selection = 0;
     int old_val, result;
 
-    MENUITEM_STRINGLIST(settings_menu, "PictureFlow Settings", NULL,
+    MENUITEM_STRINGLIST(settings_menu, "Cover Flow Settings", NULL,
                         ID2P(LANG_SHOW_ALBUM_TITLE),
                         ID2P(LANG_SHOW_YEAR_IN_ALBUM_TITLE),
                         ID2P(LANG_YEAR_SORT_ORDER),
@@ -3698,7 +3709,7 @@ static int main_menu(void)
     rb->lcd_set_foreground(N_BRIGHT(255));
 #endif
 
-    MENUITEM_STRINGLIST(main_menu, "PictureFlow Main Menu", NULL,
+    MENUITEM_STRINGLIST(main_menu, "Cover Flow Main Menu", NULL,
                         ID2P(LANG_SORT_ALBUMS_BY),
                         ID2P(LANG_SHOW_TRACKS_WHILE_BROWSING),
                         ID2P(LANG_GOTO_LAST_ALBUM),

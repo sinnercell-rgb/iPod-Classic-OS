@@ -132,7 +132,7 @@ int initSynth(struct MIDIfile * mf, char * filename, char * drumConfig)
         midi_debug("");
         midi_debug("No MIDI patchset found.");
         midi_debug("Please install the instruments.");
-        midi_debug("See Rockbox page for more info.");
+        midi_debug("Check the MIDI patch set.");
 
         rb->splash(HZ*2, "No Instruments");
         return -1;

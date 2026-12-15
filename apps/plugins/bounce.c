@@ -335,7 +335,7 @@ static int scrollit(void)
     unsigned int i;
     unsigned int textpos=0;
 
-    char* rock="Rockbox! Pure pleasure. Pure fun. Oooh. What fun! ;-) ";
+    char* rock="Classic! Pure pleasure. Pure fun. Oooh. What fun! ;-) ";
     unsigned int rocklen = rb->strlen(rock);
     int letter;
 #if LCD_DEPTH > 1
@@ -405,7 +405,7 @@ static int loopit(void)
     unsigned int ysanke=0;
     unsigned int xsanke=0;
 
-    char* rock="ROCKbox";
+    char* rock="Classic";
     unsigned int rocklen = rb->strlen(rock);
 
     int show=0;

@@ -1,11 +1,17 @@
 %wd
 %X(header.bmp)
+%xl(B,battery.bmp,0,0,11)
+%xl(T,play.bmp,0,0,2)
 %Fl(2,12-Adobe-Helvetica.fnt)
 %Fl(3,16-Adobe-Helvetica-Bold.fnt)
 %xl(N,note.bmp)
 %?C<%Vd(a)|%Vd(b)>
-%V(6,4,308,20,3)
-%al%?mp<|Play|II|FF|REW>%acNow Playing%ar%bl%%
+%V(40,4,240,20,3)
+%acNow Playing
+%V(282,6,30,14,2)
+%xd(B,%bl)
+%V(8,6,14,14,2)
+%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
 %Vl(a,14,54,108,108,1)
 %Cl(0,0,108,108,c,c)
 %Cd
@@ -24,4 +30,4 @@
 %V(14,190,292,10,2)
 %Vf(1B7FD6)%Vb(D0D8E2)%pb(0,0,292,10)
 %V(14,207,292,20,3)
-%al%pc%ac%pv dB%ar-%pr
+%al%pc%ac%?mv(2)<Volume  %pv dB|>%ar-%pr

@@ -566,8 +566,8 @@ static bool settings_write_config(const char* filename, int options)
 
     if (options != SETTINGS_SAVE_RESUMEINFO)
     {
-        fdprintf(fd, "# .cfg file created by rockbox %s - "
-                 "http://www.rockbox.org\r\n\r\n", rbversion);
+        fdprintf(fd, "# .cfg file created by Classic OS %s"
+                 "\r\n\r\n", rbversion);
     }
 
     for(i=0; i<nb_settings; i++)

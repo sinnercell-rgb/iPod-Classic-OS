@@ -246,7 +246,17 @@ int show_logo_boot( void )
     ver_w = font_getstringsize(version, NULL, &font_h, FONT_SYSFIXED);
     lcd_clear_display();
     lcd_setfont(FONT_SYSFIXED);
-#if defined(SANSA_CLIP) || defined(SANSA_CLIPV2) || defined(SANSA_CLIPPLUS)
+#if defined(IPOD_VIDEO)
+    lcd_set_background(LCD_RGBPACK(245,248,252));
+    lcd_clear_display();
+    lcd_set_foreground(LCD_RGBPACK(26,113,193));
+    lcd_fillrect(135,72,50,50);
+    lcd_set_foreground(LCD_RGBPACK(255,255,255));
+    for (int i = 0; i < 19; ++i)
+        lcd_vline(153+i, 85+i*2/3, 109-i*2/3);
+    lcd_set_foreground(LCD_RGBPACK(27,45,68));
+    lcd_putsxy(124, 141, "CLASSIC OS 5");
+#elif defined(SANSA_CLIP) || defined(SANSA_CLIPV2) || defined(SANSA_CLIPPLUS)
     /* display the logo in the blue area of the screen (bottom 48 pixels) */
     if (ver_w > LCD_WIDTH)
         lcd_putsxy(0, 0, rbversion);

@@ -29,6 +29,7 @@
 #include "rbpaths.h"
 #include "root_menu.h"
 #include "tree.h"
+#include "plugin.h"
 
 enum {
     GAMES,
@@ -106,6 +107,22 @@ MENUITEM_FUNCTION_W_PARAM(demos_item, ITEM_FLAG, ID2P(LANG_PLUGIN_DEMOS),
                           plugins_menu, (void*)DEMOS, NULL, Icon_Folder);
 
 
-MAKE_MENU(plugin_menu, ID2P(LANG_PLUGINS), &menu_callback,
+static int launch_extra(void *param)
+{
+    const char *path = param;
+    int result = plugin_load(path, NULL);
+    if (result == PLUGIN_GOTO_WPS) return GO_TO_WPS;
+    if (result == PLUGIN_GOTO_PLUGIN) return GO_TO_PLUGIN;
+    if (result == PLUGIN_USB_CONNECTED) return GO_TO_ROOT;
+    return 0;
+}
+#define EXTRA(name, label, file) MENUITEM_FUNCTION_W_PARAM(name, ITEM_FLAG, label, launch_extra, (void*)file, NULL, Icon_Plugin)
+EXTRA(math_extra, "Math Challenge", PLUGIN_GAMES_DIR "/mathchallenge.rock");
+EXTRA(word_extra, "Letter Mix", PLUGIN_GAMES_DIR "/lettermix.rock");
+EXTRA(clock_extra, "Clock", PLUGIN_APPS_DIR "/clock.rock");
+EXTRA(calendar_extra, "Calendar", PLUGIN_APPS_DIR "/calendar.rock");
+
+MAKE_MENU(plugin_menu, "Extras", &menu_callback,
           Icon_Plugin,
+          &math_extra, &word_extra, &clock_extra, &calendar_extra,
           &games_item, &apps_item, &demos_item);

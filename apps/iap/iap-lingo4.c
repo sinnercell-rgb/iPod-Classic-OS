@@ -1040,7 +1040,7 @@ void iap_handlepkt_mode4(const unsigned int len, const unsigned char *buf)
              */
         {
             IAP_TX_INIT4(0x04, 0x0015);
-            IAP_TX_PUT_STRING("ROCKBOX");
+            IAP_TX_PUT_STRING("Classic");
             iap_send_tx();
             break;
         }

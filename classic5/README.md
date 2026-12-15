@@ -1,16 +1,41 @@
-Classic OS 5.0 Preview 1 • iPod Video
-====================================
-This package applies Classic5 at first boot. It uses the Classic OS 4.0
-Rockbox engine and adds a split home menu, Helvetica fonts, icon panel
-and an album-art playback screen. Existing bootloader required.
-Home icons use English labels. The original boot logo,
-plugins and internal Rockbox screens remain. No new games or Cover Flow.
-Keep your complete previous .rockbox on your Mac to restore it later.
-Installing as a fresh folder starts with default settings and database.
-Do not merge old config.cfg over this build. No bootloader is included.
+# Classic OS 5.0 Preview 2 for iPod Video
 
-Source and build
-https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/9b8b8f40edf3a4b76bd6d02b73620fa93f9da167
-After make zip in build-ipod, from the repository root run
-python3 classic5/build.py build-ipod/rockbox.zip Classic5.zip
-The Rockbox firmware remains under the GNU GPL. Font notices are in Classic5-fonts.txt.
+This is an experimental Rockbox fork. It requires a working iPod Video
+Rockbox bootloader. This package does not change it or Apple's firmware.
+Keep the whole current .rockbox folder, including its settings and library.
+See Install.txt for Mac installation and rollback.
+
+## Controls
+
+* Scroll the wheel to browse. Center selects. Menu backs out.
+* Initialize Music first. For Cover Flow, use properly tagged albums
+  with cover.jpg in each album folder. Select an album, then a song.
+  Hold Menu inside Cover Flow for options including artwork cache updates.
+* Extras opens Math Challenge, Letter Mix, Clock, Calendar and more.
+  Math Challenge gives ten questions. Select an answer, then continue.
+  In Letter Mix, turn the wheel and choose letters for the music clue.
+  Left undoes a letter. Retry missed words. First-try solves earn points.
+  Menu exits either game.
+
+## Scope and build
+
+The English interface uses the Classic theme. The existing bootloader,
+internal paths, file identifiers, licenses and contributor credits remain.
+Other themes, translations and third-party plugins can display other names.
+The simulator uses host code. ARM startup, USB and 32 MB operation have not
+been validated on hardware. This build used GNU Arm 14.2.1 and binutils 2.44
+instead of the project's recommended GCC 4.9.4. Legacy SDL code needed
+-fcommon and compatibility flags for implicit-int, implicit-function-declaration,
+incompatible-pointer-types and int-conversion (-Wno-error for each).
+
+Source: https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/classic-os-5.0
+With an arm-elf-eabi toolchain on PATH, from the repository root:
+
+    export VERSION=Classic-5.0-P2
+    mkdir build-ipod && cd build-ipod
+    ../tools/configure --target=ipodvideo --ram=32 --type=n
+    make -j2 && make zip
+    cd ..
+    python3 classic5/build.py build-ipod/rockbox.zip Classic5.zip
+
+The firmware remains under the GNU GPL. Font notices are in Classic5-fonts.txt.

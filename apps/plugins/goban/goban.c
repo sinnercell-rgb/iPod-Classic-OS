@@ -612,7 +612,7 @@ static bool
 do_main_menu (void)
 {
     int selection = 0;
-    MENUITEM_STRINGLIST (menu, "Rockbox Goban", NULL,
+    MENUITEM_STRINGLIST (menu, "Goban", NULL,
                          "New",
                          "Save",
                          "Save As",

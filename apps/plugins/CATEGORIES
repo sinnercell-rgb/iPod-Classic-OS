@@ -63,6 +63,8 @@ lua,viewers
 fractals,demos
 main_menu_config,apps
 matrix,demos
+mathchallenge,games
+lettermix,games
 maze,games
 mazezam,games
 md5sum,apps

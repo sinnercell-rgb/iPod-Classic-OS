@@ -685,7 +685,7 @@ int count_mp3_frames(int fd,  int startpos,  int filesize,
     }
 }
 
-static const char cooltext[] = "Rockbox - rocks your box";
+static const char cooltext[] = "Classic OS";
 
 /* buf needs to be the audio buffer with TOC generation enabled,
    and at least MAX_XING_HEADER_SIZE bytes otherwise */

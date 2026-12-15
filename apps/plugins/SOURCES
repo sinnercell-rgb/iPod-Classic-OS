@@ -6,6 +6,10 @@ battery_bench.c
 db_folder_select.c
 tagcache/tagcache.c
 #endif
+#ifdef IPOD_VIDEO
+mathchallenge.c
+lettermix.c
+#endif
 chessclock.c
 credits.c
 cube.c

@@ -297,7 +297,7 @@ void iap_handlepkt_mode0(const unsigned int len, const unsigned char *buf)
         case 0x07:
         {
             IAP_TX_INIT(0x00, 0x08);
-            IAP_TX_PUT_STRING("ROCKBOX");
+            IAP_TX_PUT_STRING("Classic");
 
             iap_send_tx();
             break;

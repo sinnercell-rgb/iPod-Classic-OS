@@ -459,7 +459,20 @@ extern struct menu_item_ex
         playlist_options,
         info_menu,
         system_menu;
+static int classic_flow(void *unused)
+{
+    (void)unused;
+    if (!tagcache_is_usable()) {
+        splash(2*HZ, "Open Music to index your songs first");
+        return GO_TO_ROOT;
+    }
+    int result = plugin_load(PLUGIN_DEMOS_DIR "/pictureflow.rock", NULL);
+    if (result == PLUGIN_GOTO_WPS) return GO_TO_WPS;
+    if (result == PLUGIN_GOTO_PLUGIN) return GO_TO_PLUGIN;
+    return GO_TO_ROOT;
+}
 static const struct root_items items[] = {
+    [GO_TO_COVERFLOW] = { classic_flow, NULL, NULL },
     [GO_TO_FILEBROWSER] =   { browser, (void*)GO_TO_FILEBROWSER, &file_menu},
 #ifdef HAVE_TAGCACHE
     [GO_TO_DBBROWSER] =     { browser, (void*)GO_TO_DBBROWSER, &tagcache_menu },
@@ -491,6 +504,7 @@ static int item_callback(int action,
                          const struct menu_item_ex *this_item,
                          struct gui_synclist *this_list);
 
+MENUITEM_RETURNVALUE(flow_menu, "Cover Flow", GO_TO_COVERFLOW, NULL, Icon_Audio);
 MENUITEM_RETURNVALUE(shortcut_menu, ID2P(LANG_SHORTCUTS), GO_TO_SHORTCUTMENU,
                         NULL, Icon_Bookmark);
 
@@ -540,6 +554,7 @@ static struct menu_table menu_table[] = {
 #ifdef HAVE_TAGCACHE
     { "database", &db_browser },
 #endif
+    { "coverflow", &flow_menu },
     { "plugins", &rocks_browser },
     { "settings", &menu_ },
     { "wps", &wps_item },
@@ -709,7 +724,7 @@ static inline int load_screen(int screen)
     global_status.last_screen = (char)screen;
     status_save(false);
 
-    if (screen == GO_TO_BROWSEPLUGINS)
+    if (screen == GO_TO_BROWSEPLUGINS || screen == GO_TO_COVERFLOW)
         activity = ACTIVITY_PLUGINBROWSER;
     else if (screen == GO_TO_MAINMENU)
         activity = ACTIVITY_SETTINGS;

@@ -61,7 +61,7 @@ static char* messages[] =
   "Could it be... a big ugly bowling trophy?",
   "A coat hanger hovers in thin air. Odd.",
   "Not kitten, just a packet of Kool-Aid(tm).",
-  "A shameless plug for Rockbox: http://www.rockbox.org",
+  "A tiny record spinning on a turntable.",
   "A freshly-baked pumpkin pie.",
   "A lone, forgotten comma, sits here, sobbing.",
   "ONE HUNDRED THOUSAND CARPET FIBERS!!!!!",
