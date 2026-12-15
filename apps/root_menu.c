@@ -497,10 +497,10 @@ MENUITEM_RETURNVALUE(shortcut_menu, ID2P(LANG_SHORTCUTS), GO_TO_SHORTCUTMENU,
 MENUITEM_RETURNVALUE(file_browser, ID2P(LANG_DIR_BROWSER), GO_TO_FILEBROWSER,
                         NULL, Icon_file_view_menu);
 #ifdef HAVE_TAGCACHE
-MENUITEM_RETURNVALUE(db_browser, ID2P(LANG_TAGCACHE), GO_TO_DBBROWSER,
+MENUITEM_RETURNVALUE(db_browser, "Music", GO_TO_DBBROWSER,
                         NULL, Icon_Audio);
 #endif
-MENUITEM_RETURNVALUE(rocks_browser, ID2P(LANG_PLUGINS), GO_TO_BROWSEPLUGINS,
+MENUITEM_RETURNVALUE(rocks_browser, "Extras", GO_TO_BROWSEPLUGINS,
                         NULL, Icon_Plugin);
 
 static char *get_wps_item_name(int selected_item, void * data,
@@ -533,17 +533,18 @@ MENUITEM_RETURNVALUE(system_menu_, ID2P(LANG_SYSTEM), GO_TO_SYSTEM_SCREEN,
 
 struct menu_item_ex root_menu_;
 static struct menu_callback_with_desc root_menu_desc = {
-        item_callback, ID2P(LANG_ROCKBOX_TITLE), Icon_Rockbox };
+        item_callback, "iPod", Icon_Rockbox };
 
 static struct menu_table menu_table[] = {
     /* Order here represents the default ordering */
-    { "bookmarks", &bookmarks },
-    { "files", &file_browser },
 #ifdef HAVE_TAGCACHE
     { "database", &db_browser },
 #endif
-    { "wps", &wps_item },
+    { "plugins", &rocks_browser },
     { "settings", &menu_ },
+    { "wps", &wps_item },
+    { "files", &file_browser },
+    { "bookmarks", &bookmarks },
 #ifdef HAVE_RECORDING
     { "recording", &rec },
 #endif
@@ -551,7 +552,6 @@ static struct menu_table menu_table[] = {
     { "radio", &fm },
 #endif
     { "playlists", &playlists },
-    { "plugins", &rocks_browser },
     { "system_menu", &system_menu_ },
     { "shortcuts", &shortcut_menu },
 };
