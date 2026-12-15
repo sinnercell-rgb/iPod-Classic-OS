@@ -1,25 +1,50 @@
-Classic OS 5.0 Preview 3  |  Mac installation for a working iPod Video Rockbox setup
+Classic OS 5.0 RC1    |    Mac guide for iPod Video
+===================================================
+Release candidate for an iPod already running Rockbox. Tested in the
+simulator only. Wait for device validation if this is your daily player.
+Do not format the iPod, change its bootloader or merge firmware folders.
 
-1. Open this extracted folder in Finder. Press Command + Shift + period
-   to reveal .rockbox. Open it and check for rockbox.ipod and config.cfg.
-2. Connect your iPod. Verify that its current .rockbox/rockbox-info.txt
-   says Target: ipodvideo. Stop if the target differs or is missing.
-3. Back up the entire current .rockbox folder to a separate folder on
-   your Mac. Confirm the copy contains rockbox.ipod. Back up your music.
-4. On the iPod, rename .rockbox to .rockbox_v4. If that name already exists,
-   choose a different unused name and keep a note of it. Leave any older
-   backups untouched.
-5. Copy this package's whole .rockbox folder to the top level of the iPod.
-   Do not merge folders. Leave iPod_Control and your music in place.
-   Check the iPod now contains .rockbox/rockbox.ipod and .rockbox/config.cfg.
-6. Eject safely, disconnect and hold Menu + Center until it restarts.
-   Look for the iPod title, green battery and blue selection bar.
-7. Choose Music, select Initialize Now if prompted and wait for scanning.
-   Restart when requested and confirm Update Now to complete indexing.
-   Cover Flow needs indexed music. Put cover.jpg in each album folder
-   before opening Cover Flow. Tracks without artwork use a note tile.
+Before copying
+1. Extract the ZIP on your Mac. Press Command + Shift + period in Finder
+   to reveal .rockbox. Verify rockbox.ipod and config.cfg are inside.
+2. Connect your iPod. Its current .rockbox/rockbox-info.txt must say
+   Target: ipodvideo. Stop if that line differs or the file is missing.
+3. Back up your music and the entire current .rockbox folder separately
+   on your Mac. Verify the backup has rockbox.ipod and your saved settings.
 
-Rollback while the drive is mounted: rename the new .rockbox to an unused
-name such as .rockbox_v5_test, restore .rockbox_v4 to .rockbox, eject and
-restart. If you cannot mount the drive, do not erase or restore it in Finder.
-This is a simulator-tested preview. No bootloader or disk formatting needed.
+Install and reverse
+4. Rename the iPod's .rockbox to .rockbox_before5. If that name is taken,
+   use an unused name and note it. Keep all existing backups.
+5. Copy the extracted .rockbox folder to the top level of the iPod.
+   Check for .rockbox/rockbox.ipod and .rockbox/config.cfg. Leave
+   iPod_Control alone. Keep Sync Weather.command on your Mac.
+6. Eject safely, disconnect and hold Menu + Center until the iPod restarts.
+   Check for the split screen with Music highlighted in blue.
+
+To roll back while mounted, rename the new .rockbox to .rockbox_trial5
+(or another unused name). Rename the old folder back to .rockbox, eject
+and restart. If the disk will not mount, avoid Finder's erase or restore.
+
+Your library
+* Open Music. Choose Yes to scan songs, allow scanning to finish
+  and restart if prompted. Follow the prompts to complete indexing.
+* Music > Cover Flow uses album tags and artwork. For best results put a
+  cover.jpg beside each album's tracks before indexing. Select an album
+  and then a track. Hold Menu in Cover Flow for cache options.
+* Copy individual files into top-level folders named Photos, Videos and
+  Podcasts. Create missing folders. Use JPEG, MPEG-1/2 video or MP3
+  respectively. The optional Podcasts folder includes a prototype sample.
+  Copy only the sample file if you already have a Podcasts folder.
+  It is an old demonstration recording, not current financial information.
+  New episodes require manual copying. A Previous Episodes subfolder can
+  be used for archived audio. Shuffle Songs uses all indexed audio.
+* Extras opens games, Clock and Calendar. Menu goes back.
+* For Athens weather, scroll one row below Now Playing. With the iPod
+  mounted, run Sync Weather.command on your online Mac each time you
+  want a new five-day snapshot. It uses Open-Meteo and Athens coordinates.
+  If Finder blocks the unsigned script, review its text before running
+  it. In Terminal type /bin/bash followed by a space, drag the script in
+  and press Return. Eject and reopen Weather. Check the displayed date.
+  Failed downloads leave the previous snapshot in place.
+
+See .rockbox/docs/Classic5.txt for build details and known limitations.

@@ -793,6 +793,16 @@ static int dirbrowse(void)
                     }
                 }
 #ifdef HAVE_TAGCACHE
+#ifdef IPOD_VIDEO
+                if (id3db && tc.dirlevel == 0 && tc.filesindir > 0) {
+                    char name[32];
+                    const char *entry = tagtree_get_entry_name(&tc,tc.selected_item,name,sizeof(name));
+                    if (entry && !strcmp(name,"Cover Flow"))
+                        return exit_to_new_screen(GO_TO_COVERFLOW);
+                    if (entry && !strcmp(name,"Playlists"))
+                        return exit_to_new_screen(GO_TO_PLAYLISTS_SCREEN);
+                }
+#endif
                 switch (id3db ? tagtree_enter(&tc, true) : ft_enter(&tc))
 #else
                 switch (ft_enter(&tc))
@@ -816,6 +826,14 @@ static int dirbrowse(void)
 
             case ACTION_STD_CANCEL:
                 exit_to_new_screen(0);
+#ifdef IPOD_VIDEO
+                if (!id3db && tc.browse && tc.browse->title && tc.dirlevel == 1 &&
+                    (tc.browse->flags & BROWSE_DIRFILTER) && tc.browse->root &&
+                    (!strcmp(tc.browse->root, "/Podcasts/") ||
+                     !strcmp(tc.browse->root, "/Videos/") ||
+                     !strcmp(tc.browse->root, "/Photos/")))
+                    return exit_to_new_screen(GO_TO_ROOT);
+#endif
                 if (*tc.dirfilter > NUM_FILTER_MODES && tc.dirlevel < 1) {
                     exit_func = true;
                     break;

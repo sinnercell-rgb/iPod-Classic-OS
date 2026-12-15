@@ -282,6 +282,10 @@ bool skinlist_draw(struct screen *display, struct gui_synclist *list)
     current_column = -1;
     current_row = -1;
     display->set_viewport(parent);
+#ifdef IPOD_VIDEO
+    extern void classic_list_transition(void);
+    classic_list_transition();
+#endif
     display->update_viewport();
     current_drawing_line = list->selected_item;
     return true;

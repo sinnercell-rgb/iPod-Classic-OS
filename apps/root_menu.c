@@ -206,7 +206,7 @@ static int browser(void* param)
                         /* Prompt the user */
                         reinit_attempted = true;
                         static const char *lines[]={
-                            ID2P(LANG_TAGCACHE_BUSY), ID2P(LANG_TAGCACHE_FORCE_UPDATE)};
+                            "Music Library", "Scan songs now?"};
                         static const struct text_message message={lines, 2};
                         if(gui_syncyesno_run(&message, NULL, NULL) == YESNO_NO)
                             break;
@@ -459,6 +459,59 @@ extern struct menu_item_ex
         playlist_options,
         info_menu,
         system_menu;
+static int classic_folder(void *param)
+{
+    const char *path = param;
+    if (!dir_exists(path)) {
+        splashf(2*HZ, "Add a %s folder on your computer",path);
+        return GO_TO_ROOT;
+    }
+    char directory[32];
+    snprintf(directory,sizeof(directory),"%s/",path);
+    struct browse_context view = {
+        .root = directory, .title = (char *)path+1, .dirfilter = SHOW_ALL,
+        .flags = BROWSE_DIRFILTER, .icon = Icon_Folder
+    };
+    push_current_activity(ACTIVITY_FILEBROWSER);
+    int ret = rockbox_browse(&view);
+    pop_current_activity();
+    return ret == GO_TO_PREVIOUS ? GO_TO_ROOT : ret;
+}
+
+static int classic_shuffle(void *unused)
+{
+    (void)unused;
+    static struct tagcache_search scan;
+    char path[MAX_PATH];
+    if (!tagcache_is_usable() || !tagcache_search(&scan,tag_filename)) {
+        splash(2*HZ,"Open Music to index your songs first");
+        return GO_TO_ROOT;
+    }
+    int count = 0;
+    if (tagcache_get_next(&scan,path,sizeof(path)) && warn_on_pl_erase()
+        && playlist_create(NULL,NULL) == 0) {
+        struct playlist_insert_context batch;
+        if (playlist_insert_context_create(NULL,&batch,PLAYLIST_INSERT_LAST,false,true) == 0) {
+            do {
+                if (playlist_insert_context_add(&batch,scan.result)<0) break;
+                count++;
+            } while (tagcache_get_next(&scan,path,sizeof(path)));
+            playlist_insert_context_release(&batch);
+        }
+    }
+    tagcache_search_finish(&scan);
+    if (!count) return GO_TO_ROOT;
+    playlist_shuffle(current_tick,0);
+    playlist_start(0,0,0);
+    return GO_TO_WPS;
+}
+
+static int classic_weather(void *unused)
+{
+    (void)unused;
+    plugin_load(PLUGIN_APPS_DIR "/weather.rock", NULL);
+    return GO_TO_ROOT;
+}
 static int classic_flow(void *unused)
 {
     (void)unused;
@@ -472,6 +525,11 @@ static int classic_flow(void *unused)
     return GO_TO_ROOT;
 }
 static const struct root_items items[] = {
+    [GO_TO_VIDEOS] = { classic_folder, "/Videos", NULL },
+    [GO_TO_PHOTOS] = { classic_folder, "/Photos", NULL },
+    [GO_TO_PODCASTS] = { classic_folder, "/Podcasts", NULL },
+    [GO_TO_SHUFFLE_ALL] = { classic_shuffle, NULL, NULL },
+    [GO_TO_WEATHER] = { classic_weather, NULL, NULL },
     [GO_TO_COVERFLOW] = { classic_flow, NULL, NULL },
     [GO_TO_FILEBROWSER] =   { browser, (void*)GO_TO_FILEBROWSER, &file_menu},
 #ifdef HAVE_TAGCACHE
@@ -504,6 +562,11 @@ static int item_callback(int action,
                          const struct menu_item_ex *this_item,
                          struct gui_synclist *this_list);
 
+MENUITEM_RETURNVALUE(videos_menu, "Videos", GO_TO_VIDEOS, NULL, Icon_Audio);
+MENUITEM_RETURNVALUE(photos_menu, "Photos", GO_TO_PHOTOS, NULL, Icon_Audio);
+MENUITEM_RETURNVALUE(podcasts_menu, "Podcasts", GO_TO_PODCASTS, NULL, Icon_Audio);
+MENUITEM_RETURNVALUE(shuffleall_menu, "Shuffle Songs", GO_TO_SHUFFLE_ALL, NULL, Icon_Audio);
+MENUITEM_RETURNVALUE(weather_menu, "Weather", GO_TO_WEATHER, NULL, Icon_Plugin);
 MENUITEM_RETURNVALUE(flow_menu, "Cover Flow", GO_TO_COVERFLOW, NULL, Icon_Audio);
 MENUITEM_RETURNVALUE(shortcut_menu, ID2P(LANG_SHORTCUTS), GO_TO_SHORTCUTMENU,
                         NULL, Icon_Bookmark);
@@ -521,9 +584,7 @@ static char *get_wps_item_name(int selected_item, void * data,
                                char *buffer, size_t buffer_len)
 {
     (void)selected_item; (void)data; (void)buffer; (void)buffer_len;
-    if (audio_status())
-        return ID2P(LANG_NOW_PLAYING);
-    return ID2P(LANG_RESUME_PLAYBACK);
+    return ID2P(LANG_NOW_PLAYING);
 }
 MENUITEM_RETURNVALUE_DYNTEXT(wps_item, GO_TO_WPS, NULL, get_wps_item_name,
                                 NULL, NULL, Icon_Playback_menu);
@@ -555,6 +616,11 @@ static struct menu_table menu_table[] = {
     { "database", &db_browser },
 #endif
     { "coverflow", &flow_menu },
+    { "videos", &videos_menu },
+    { "photos", &photos_menu },
+    { "podcasts", &podcasts_menu },
+    { "shuffleall", &shuffleall_menu },
+    { "weather", &weather_menu },
     { "plugins", &rocks_browser },
     { "settings", &menu_ },
     { "wps", &wps_item },
@@ -618,8 +684,10 @@ void root_menu_load_from_cfg(void* setting, char *value)
             }
         }
     }
-    if (!main_menu_added)
+    if (!main_menu_added) {
+        if (menu_item_count == MAX_MENU_ITEMS) --menu_item_count;
         root_menu__[menu_item_count++] = (struct menu_item_ex *)&menu_;
+    }
     root_menu_.flags |= MENU_ITEM_COUNT(menu_item_count);
     *(bool*)setting = true;
 }
@@ -698,7 +766,7 @@ static int item_callback(int action,
 static int get_selection(int last_screen)
 {
     int i;
-    int len = ARRAYLEN(root_menu__);
+    int len = MENU_GET_COUNT(root_menu_.flags);
     for(i=0; i < len; i++)
     {
         if (((root_menu__[i]->flags&MENU_TYPE_MASK) == MT_RETURN_VALUE) &&
@@ -724,7 +792,7 @@ static inline int load_screen(int screen)
     global_status.last_screen = (char)screen;
     status_save(false);
 
-    if (screen == GO_TO_BROWSEPLUGINS || screen == GO_TO_COVERFLOW)
+    if (screen == GO_TO_BROWSEPLUGINS || screen == GO_TO_COVERFLOW || screen == GO_TO_WEATHER)
         activity = ACTIVITY_PLUGINBROWSER;
     else if (screen == GO_TO_MAINMENU)
         activity = ACTIVITY_SETTINGS;

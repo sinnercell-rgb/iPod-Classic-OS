@@ -3,22 +3,24 @@
 %xl(T,play.bmp,0,0,2)
 %Fl(2,12-Adobe-Helvetica.fnt)
 %Fl(3,16-Adobe-Helvetica-Bold.fnt)
-%xl(P,panel.bmp)
-%xl(N,icons.bmp,0,0,11)
-%Vi(f,4,27,312,213,1)
-%Vi(m,4,27,176,213,1)
-%V(40,4,240,20,3)
-%?cs<%VI(m)%Lb(row,176,26)%Vd(p)|%VI(f)>%ac%?Lt<%Lt|iPod>
-%V(282,6,30,14,2)
-%xd(B,%bl)
-%V(8,6,14,14,2)
-%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
-%Vl(p,181,26,139,214,1)
+%xl(P,sleeve.bmp)
+%Vi(f,4,26,312,214,1)
+%Vi(m,0,25,159,215,1)
+%V(0,0,1,1,2)
+%?cs<%VI(m)%Lb(row,159,26)%Vd(a)|%VI(f)%Vd(b)>
+%Vl(a,160,0,160,240,1)
 %xd(P)
-%Vl(p,197,54,108,108,1)
-%Cl(0,0,108,108,c,c)
-%?if(%LT,=,Cover Flow)<%xd(Nk)|%?if(%LT,=,Now Playing)<%?C<%Cd|%xd(Nd)>|%?if(%LT,=,Shortcuts)<%xd(Nj)|%?if(%LT,=,System)<%xd(Ni)|%?if(%LT,=,Playlists)<%xd(Nh)|%?if(%LT,=,FM Radio)<%xd(Ng)|%?if(%LT,=,Recording)<%xd(Nf)|%?if(%LT,=,Files)<%xd(Ne)|%?if(%LT,=,Resume Playback)<%xd(Nd)|%?if(%LT,=,Settings)<%xd(Nc)|%?if(%LT,=,Extras)<%xd(Nb)|%?if(%LT,=,Music)<%?C<%Cd|%xd(Na)>|%xd(Ni)>>>>>>>>>>>>
-%Vl(p,182,176,138,22,3)
-%Vf(314962)%ac%LT
-%Vl(row,0,4,176,21,1)
-%?Lc<%Vg(69B7F9,1266BC,FFFFFF)%Vs(gradient)|> %LT%ar%>
+%Vl(a,5,4,92,19,3)
+%aliPod
+%Vl(a,124,5,30,14,2)
+%xd(B,%bl)
+%Vl(a,104,5,14,14,2)
+%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
+%Vl(b,40,4,240,20,3)
+%ac%?Lt<%Lt|iPod>
+%Vl(b,282,5,30,14,2)
+%xd(B,%bl)
+%Vl(b,8,5,14,14,2)
+%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
+%Vl(row,0,1,159,24,1)
+%?Lc<%Vg(65B3EE,1562AC,FFFFFF)%Vs(gradient)|> %LT%?Lc<%ar%> |>

@@ -9,6 +9,7 @@ tagcache/tagcache.c
 #ifdef IPOD_VIDEO
 mathchallenge.c
 lettermix.c
+weather.c
 #endif
 chessclock.c
 credits.c

@@ -441,6 +441,10 @@ void list_draw(struct screen *display, struct gui_synclist *list)
         callback_draw_item(&list_info);
     }
     display->set_viewport(parent);
+#ifdef IPOD_VIDEO
+    extern void classic_list_transition(void);
+    classic_list_transition();
+#endif
     display->update_viewport();
     display->set_viewport(last_vp);
 }

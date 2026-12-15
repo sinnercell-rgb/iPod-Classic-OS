@@ -1,4 +1,4 @@
-# Classic OS 5.0 Preview 3 for iPod Video
+# Classic OS 5.0 RC1 for iPod Video
 
 This is an experimental Rockbox fork. It requires a working iPod Video
 Rockbox bootloader. This package does not change it or Apple's firmware.
@@ -25,6 +25,20 @@ In Cover Flow, Menu goes from tracks to covers and then to the main menu.
   Left undoes a letter. Retry missed words. First-try solves earn points.
   Menu exits either game.
 
+## Release limitations
+
+Home uses an original, fixed landscape. The library covers appear in
+Cover Flow and Now Playing. The slide effect connects Home and Music.
+Other screens use native transitions. Settings retains its standard
+submenus. Weather reads a dated snapshot from the Mac. The Mac script
+has not been tested on macOS. Podcasts, Photos and Videos open folders
+and require compatible media. There is no live podcast subscription.
+The optional sample MP3 is separate from the firmware source.
+
+The iPod Video target always reports 64 MB in its build metadata.
+tools/configure and firmware/target/arm/pp/crt0-pp.S implement runtime
+memory detection. Real 30 GB hardware remains untested.
+
 ## Scope and build
 
 The English interface uses the Classic theme. The existing bootloader,
@@ -39,7 +53,7 @@ incompatible-pointer-types and int-conversion (-Wno-error for each).
 Source: https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/classic-os-5.0
 With an arm-elf-eabi toolchain on PATH, from the repository root:
 
-    export VERSION=Classic-5.0-P3
+    export VERSION=Classic-5.0-RC1
     mkdir build-ipod && cd build-ipod
     ../tools/configure --target=ipodvideo --ram=32 --type=n
     make -j2 && make zip

@@ -1007,3 +1007,48 @@ void simplelist_info_init(struct simplelist_info *info, char* title,
     info->callback_data = data;
     simplelist_line_count = 0;
 }
+
+#ifdef IPOD_VIDEO
+/* Slide the body below the fixed title. Rotate a joined pair of rows in
+ * small steps so the only persistent allocation is one previous body. */
+void classic_list_transition(void)
+{
+    enum { W = LCD_WIDTH, TOP = 26, H = LCD_HEIGHT - TOP };
+    static fb_data previous[H][W], row[2*W];
+    static int last = -1;
+    struct frame_buffer_t *buf = FB_CURRENTVP_BUFFER;
+    int activity = get_current_activity();
+    if (strcmp((char *)global_settings.sbs_file,"Classic5") ||
+        buf->stride != W || buf->elems < LCD_WIDTH * LCD_HEIGHT ||
+        (activity != ACTIVITY_MAINMENU && activity != ACTIVITY_DATABASEBROWSER)) {
+        last = -1;
+        return;
+    }
+    fb_data *body = buf->fb_ptr + TOP*W;
+    if (last != -1 && last != activity) {
+        static const int offsets[] = {16,52,105,167,229,278,308,W};
+        int pos = 0;
+        for (unsigned i=0; i<ARRAYLEN(offsets); ++i) {
+            int delta = offsets[i]-pos;
+            pos = offsets[i];
+            int shift = activity == ACTIVITY_MAINMENU ? 2*W-delta : delta;
+            for (int y=0;y<H;++y) {
+                fb_data *line = body+y*W;
+                memcpy(row,i ? line : previous[y],sizeof(previous[y]));
+                memcpy(row+W,i ? previous[y] : line,sizeof(previous[y]));
+                int n = MIN(W,2*W-shift);
+                memcpy(line,row+shift,n*sizeof(fb_data));
+                memcpy(line+n,row,(W-n)*sizeof(fb_data));
+                int alt = (shift+W)%(2*W);
+                n = MIN(W,2*W-alt);
+                memcpy(previous[y],row+alt,n*sizeof(fb_data));
+                memcpy(previous[y]+n,row,(W-n)*sizeof(fb_data));
+            }
+            lcd_update_rect(0,TOP,W,H);
+            if (pos<W) sleep(2);
+        }
+    }
+    memcpy(previous,body,sizeof(previous));
+    last = activity;
+}
+#endif

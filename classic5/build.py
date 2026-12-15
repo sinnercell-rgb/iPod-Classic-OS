@@ -6,7 +6,7 @@ src,dst=map(Path,sys.argv[1:])
 here=Path(__file__).resolve().parent
 files={}
 def put(name,data):files['.rockbox/'+name]=data
-cfg="""root menu order: database, coverflow, playlists, plugins, settings, wps, files, system_menu, bookmarks, shortcuts, recording, radio
+cfg="""root menu order: database, videos, photos, podcasts, plugins, settings, shuffleall, wps, weather, coverflow, playlists, files, system_menu, bookmarks, shortcuts, recording, radio
 sbs: /.rockbox/wps/Classic5.sbs
 wps: /.rockbox/wps/Classic5.wps
 fms: -
@@ -17,7 +17,7 @@ selector type: bar (gradient)
 line selector start color: 69B7F9
 line selector end color: 1266BC
 line selector text color: FFFFFF
-font: /.rockbox/fonts/16-Adobe-Helvetica-Bold.fnt
+font: /.rockbox/fonts/18-Adobe-Helvetica-Bold.fnt
 show icons: off
 scrollbar: off
 statusbar: top
@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
 put('docs/Classic5-fonts.txt',source.read_bytes().split(b'STARTPROPERTIES')[0])
 put('docs/Classic5.txt',(here/'README.md').read_bytes())
 put('docs/COPYING', (root/'docs/COPYING').read_bytes())
+put('wps/Classic5/sleeve.bmp',(here/'sleeve.bmp').read_bytes())
+files['Sync Weather.command']=(here/'Sync Weather.command').read_bytes()
 files['Install.txt']=(here/'Install.txt').read_bytes()
 def blend(a,b,t):
     return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
@@ -158,4 +160,8 @@ with zipfile.ZipFile(src) as z:
                 continue
             if name in {'.rockbox/rocks/demos/logo.rock', '.rockbox/rocks/demos/pictureflow_splash.bmp'}:continue
             if name not in files:out.writestr(name,z.read(name))
-        for name,data in files.items():out.writestr(name,data)
+        for name,data in files.items():
+            entry=zipfile.ZipInfo(name)
+            entry.create_system=3
+            entry.external_attr=(0o100755 if name.endswith('.command') else 0o100644)<<16
+            out.writestr(entry,data,compress_type=zipfile.ZIP_DEFLATED)
