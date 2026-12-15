@@ -1,0 +1,33 @@
+name: iPod Video 32MB baseline
+on:
+  push:
+    branches: [classic-os-4.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev wget curl patch unzip zip autoconf automake libtool
+      - name: Rockbox ARM toolchain
+        run: |
+          mkdir -p "$HOME/rbtool"
+          bash tools/rockboxdev.sh --target=a --prefix="$HOME/rbtool"
+          echo "$HOME/rbtool/bin" >> "$GITHUB_PATH"
+      - name: Build stock firmware (not bootloader)
+        run: |
+          arm-elf-eabi-gcc --version
+          mkdir build-ipod
+          cd build-ipod
+          ../tools/configure --target=ipodvideo --ram=32 --type=n
+          make -j2
+          make zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-rockbox-4.0-ipodvideo-32mb
+          path: build-ipod/rockbox.zip
+          if-no-files-found: error
