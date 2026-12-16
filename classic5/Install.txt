@@ -1,4 +1,4 @@
-CLASSIC OS 6.0 RC1     |     Mac trial guide for iPod Video 30 GB
+CLASSIC OS 6.0 RC2     |     Mac trial guide for iPod Video 30 GB
 
 This is evaluation firmware. The simulator cannot validate physical USB,
 storage, startup, battery life or the Mac scripts. If you have no backup
@@ -30,27 +30,44 @@ device and copies only its current .rockbox to a new folder in your
 home directory. Wait for "Firmware backup verified" and keep its path.
 If a comparison fails, leave the original in place.
 
-Optional artwork before step 3
+2B  Recover Apple song names on your Mac
 
-Music cycles through four original illustrations. For personal covers, put
-four square JPEGs named 1.jpg, 2.jpg, 3.jpg and 4.jpg in a separate folder.
-Run Mac/Prepare Artwork.command and choose that folder. Wait for Finder.
-Use the new Mac folder's .rockbox for both copying and comparing in step 3.
-The stock download stays intact. The optional helper requires sips and Perl.
-Cover Flow uses album artwork from your music independently of this step.
+Finish any Apple sync first. Keep only the target iPod connected. Do not
+change its files or sync again while preparing the copy. In the extracted
+Mac folder run Prepare Song Names.command. It uses macOS Perl to read the
+uncompressed iPod_Control/iTunes/iTunesDB and create a private local copy
+of RC2. The helper never writes to the iPod. Wait for the number of Apple
+paths indexed and the Ready message. The count includes matching paths
+with good tags. It is not a count of repaired songs.
+
+Finder opens a NEW Classic6-Names-... folder in your Mac home directory.
+Press Command + Shift + period. Confirm .rockbox/classic-names.bin exists
+there. This local file contains track metadata. Keep it private.
+If preparation fails or shows zero usable paths, stop at this point.
+Keep the entire fresh RC2 folder together. Old plugins and codecs must
+stay with their original firmware. Do not copy any old database files.
+
+Optional artwork
+
+Music cycles through four illustrations. To customize them, run
+Mac/Prepare Artwork.command with four square images named 1.jpg to 4.jpg.
+Copy ONLY its .rockbox/wps/Classic6/carousel.bmp into the corresponding
+location in the new Classic6-Names folder on your Mac. Keep the names
+folder as the source for both steps below.
 
 3  Stage and switch in Finder
 
-On the Mac make a duplicate of the extracted .rockbox folder, named
-.v6RC1_stage. Copy this duplicate to the top level of the mounted iPod.
-Do not merge or replace anything. To compare, type diff -qr followed
-by a space in Terminal. Drag the original extracted .rockbox from the
-Mac into Terminal, add a space, then drag the iPod's .v6RC1_stage and
-press Return. Proceed only if there are no differences or errors.
+On the Mac duplicate the .rockbox INSIDE Classic6-Names-... and name the
+duplicate .v6RC2_stage. Copy this duplicate to the top level of the mounted
+iPod. Do not merge or replace anything. To compare, type diff -qr followed
+by a space in Terminal. Drag the .rockbox from Classic6-Names into Terminal,
+add a space, drag the iPod's .v6RC2_stage and press Return. Proceed only
+if there are no differences or errors. Check classic-names.bin is inside
+the staged copy. The original ZIP cannot contain your private names.
 
-Rename the iPod's existing .rockbox to .rockbox_before_v6RC1. Immediately
-rename the iPod's .v6RC1_stage to .rockbox. If the second rename fails,
-return .rockbox_before_v6RC1 to .rockbox before disconnecting. Verify
+Rename the iPod's existing .rockbox to .rockbox_before_v6RC2. Immediately
+rename the iPod's .v6RC2_stage to .rockbox. If the second rename fails,
+return .rockbox_before_v6RC2 to .rockbox before disconnecting. Verify
 .rockbox/rockbox.ipod and .rockbox/config.cfg. Eject safely, disconnect
 and hold Menu and Center to restart. Do not install a bootloader.
 
@@ -58,7 +75,13 @@ and hold Menu and Center to restart. Do not install a bootloader.
 
 Keep volume low. Check the compact left menu and right pane on each row. Select
 Music, accept Scan songs now, allow scanning to finish, reboot and accept
-Update Now if prompted. Wait for indexing. Try one tagged album with a
+Update Now if prompted. Wait for indexing. Look up a formerly coded title
+in Music > Songs and play it. Check artist, album and the playlist viewer.
+Files and Finder still show Apple filenames. Leave them unchanged.
+After Apple changes your library, repeat preparation and the backup,
+staging and fresh indexing process using new unused rollback names.
+The map is a snapshot. Keep the old firmware safe until testing finishes.
+ Try one tagged album with a
 cover.jpg beside its music. Try Music > Cover Flow, choose a track,
 pause, go back with Menu, then repeat. Test Shuffle, Playlists, Extras,
 sleep, wake and a second restart. Reconnect and verify USB mounting.
@@ -106,7 +129,7 @@ Run it before rollback. The login item is local.classic5.daily.
 6  Roll back at the first freeze, storage error or unexpected restart
 
 Use Disk Mode from step 1 if necessary. With the drive mounted rename
-the trial .rockbox to .rockbox_v6RC1_test (use an unused name). Rename
-.rockbox_before_v6RC1 to .rockbox. Check rockbox.ipod is inside. Eject,
+the trial .rockbox to .rockbox_v6RC2_test (use an unused name). Rename
+.rockbox_before_v6RC2 to .rockbox. Check rockbox.ipod is inside. Eject,
 disconnect and restart. Keep your separate Mac backup. If the iPod
 does not mount, stop. Do not use Restore or Disk Utility Erase.

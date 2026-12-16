@@ -14,7 +14,7 @@ root=${devices[0]}
 diskutil info -plist "$root" | plutil -extract Internal raw -o - - | grep -Eq '^(0|false)$' || { echo "Cannot confirm external drive.";exit 1; }
 [[ -d "$root/iPod_Control" && -f "$root/.rockbox/rockbox.ipod" && ! -L "$root/.rockbox" ]] || { echo "Check iPod_Control and the installed firmware.";exit 1; }
 [[ "$(dd if="$root/.rockbox/rockbox.ipod" bs=1 skip=4 count=4 2>/dev/null)" = ipvd ]] || { echo "Firmware ID mismatch.";exit 1; }
-[[ ! -e "$root/.rockbox_before_v6RC1" && ! -e "$root/.v6RC1_stage" ]] || { echo "A prior test folder already exists. Keep it and check the guide.";exit 1; }
+[[ ! -e "$root/.rockbox_before_v6RC2" && ! -e "$root/.v6RC2_stage" ]] || { echo "A prior test folder already exists. Keep it and check the guide.";exit 1; }
 [[ -z "$(find "$root/.rockbox" -type l -print -quit)" ]] || { echo "Unexpected symlink in firmware.";exit 1; }
 shasum -a 256 -c Firmware.sha256 > /dev/null
 free=$(df -k "$root" | awk 'END {print $4}')

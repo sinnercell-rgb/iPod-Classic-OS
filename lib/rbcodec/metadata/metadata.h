@@ -325,6 +325,10 @@ struct mp3entry {
 
     /* For ASF files with MP3 audio stream */
     bool is_asf_stream;
+#ifdef IPOD_VIDEO
+    /* Owned by the entry so copied and buffered metadata remain independent. */
+    char apple_title[176], apple_artist[96], apple_album[128];
+#endif
 };
 
 unsigned int probe_file_format(const char *filename);

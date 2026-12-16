@@ -1,9 +1,28 @@
-# Classic OS 6.0 RC1 for iPod Video
+# Classic OS 6.0 RC2 for iPod Video
 
 This is an experimental Rockbox fork. It requires a working iPod Video
 Rockbox bootloader. This package does not change it or Apple's firmware.
 Keep the whole current .rockbox folder, including its settings and library.
 See Install.txt for Mac installation and rollback.
+
+## Recover Apple titles
+
+Run Mac/Prepare Song Names.command before installing. See Install.txt.
+The private Mac copy contains a 512-byte-slot hash table keyed by Apple
+path. ClassicNames.pl reads ordinary little-endian iTunesDB track sections
+and UTF-16LE or UTF-8 strings. Conflicting duplicate paths are omitted.
+The importer supports standard ASCII Apple Music folder paths under
+iPod_Control/Music/Fxx and an uncompressed database up to 256 MiB.
+
+During metadata parsing, RC2 checks the full path and any recorded file size.
+Real embedded fields take priority except a title equal to the four-character
+filename stem or that stem with extension. Missing album artist falls back to
+artist. Long strings are shortened on UTF-8 boundaries. The artist pair shares
+96 bytes. The title and album have 176 and 128 bytes including terminators.
+A missing index or an unmatched path leaves normal metadata handling in place.
+A stale map may mismatch a reused path and size. Recreate it after syncing.
+No Apple files are edited. The simulator tests use synthetic data.
+For an importer smoke test run python3 classic5/test_names.py NEW_DIRECTORY.
 
 ## Design
 The split home screen uses Adobe Helvetica bitmap fonts, original icons and the open-source PictureFlow renderer. It
@@ -49,10 +68,10 @@ Other themes, translations and third-party plugins can display other names.
 The simulator uses host code. ARM startup, USB and 32 MB operation have not
 been validated on hardware. The CI workflow builds with the Rockbox ARM toolchain and uploads the packaged archive. Compilation alone does not establish simulator or physical-device validation.
 
-Source: https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/classic-os-6.0
+Source: https://github.com/sinnercell-rgb/iPod-Classic-OS/tree/classic-os-6.0-rc2
 With an arm-elf-eabi toolchain on PATH, from the repository root:
 
-    export VERSION=Classic-6.0-RC1
+    export VERSION=Classic-6.0-RC2
     mkdir build-ipod && cd build-ipod
     ../tools/configure --target=ipodvideo --ram=32 --type=n
     make -j2 && make zip

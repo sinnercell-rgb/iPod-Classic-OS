@@ -9,9 +9,9 @@ domain="gui/$(id -u)"
 shopt -s nullglob
 targets=()
 for f in /Volumes/*/.rockbox/rockbox-info.txt;do
-    if grep -qx 'Target: ipodvideo' "$f" && grep -qx 'Version: Classic-6.0-RC1' "$f";then targets+=("${f%/*}");fi
+    if grep -qx 'Target: ipodvideo' "$f" && grep -qx 'Version: Classic-6.0-RC2' "$f";then targets+=("${f%/*}");fi
 done
-[[ ${#targets[@]} = 1 ]] || { echo "Connect exactly one v6RC1 iPod.";exit 1; }
+[[ ${#targets[@]} = 1 ]] || { echo "Connect exactly one v6RC2 iPod.";exit 1; }
 root=${targets[0]}
 [[ ! -L "$root" && ! -L "$root/classic-pair.txt" ]] || exit 1
 say -v '?' | grep -E '[[:space:]]en[_-](GB|US)[[:space:]]' || { echo "Install an English voice in macOS first.";exit 1; }

@@ -1,4 +1,4 @@
-name: Classic OS 6.0 RC1 - iPod Video 32MB
+name: Classic OS 6.0 RC2 - iPod Video 32MB
 on:
   workflow_dispatch:
 permissions:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     env:
-      VERSION: Classic-6.0-RC1
+      VERSION: Classic-6.0-RC2
     steps:
       - uses: actions/checkout@v4
       - name: Dependencies
@@ -18,7 +18,7 @@ jobs:
           mkdir -p "$HOME/rbtool"
           bash tools/rockboxdev.sh --target=a --prefix="$HOME/rbtool"
           echo "$HOME/rbtool/bin" >> "$GITHUB_PATH"
-      - name: Compile RC1 firmware (not bootloader)
+      - name: Compile RC2 firmware (not bootloader)
         run: |
           arm-elf-eabi-gcc --version
           mkdir build-ipod
@@ -28,26 +28,27 @@ jobs:
           make zip
       - name: Package custom UI and scripts
         run: |
-          python3 classic5/build.py build-ipod/rockbox.zip Classic-OS-6.0-RC1.zip
+          python3 classic5/test_names.py "$RUNNER_TEMP/names-fixture"
+          python3 classic5/build.py build-ipod/rockbox.zip Classic-OS-6.0-RC2.zip
           python3 - <<'PY'
           import zipfile, hashlib
-          with zipfile.ZipFile("Classic-OS-6.0-RC1.zip") as z:
+          with zipfile.ZipFile("Classic-OS-6.0-RC2.zip") as z:
               assert z.testzip() is None
               assert z.read(".rockbox/rockbox.ipod")[4:8] == b"ipvd"
               info = z.read(".rockbox/rockbox-info.txt")
               assert b"Target: ipodvideo\n" in info
-              assert b"Version: Classic-6.0-RC1\n" in info, info
-              for name in [".rockbox/wps/Classic6.sbs",".rockbox/wps/Classic6.wps",".rockbox/fonts/16-Adobe-Helvetica.fnt",".rockbox/rocks/apps/weather.rock",".rockbox/rocks/demos/pictureflow.rock","Mac/Daily.command","Install.txt"]:
+              assert b"Version: Classic-6.0-RC2\n" in info, info
+              for name in [".rockbox/wps/Classic6.sbs",".rockbox/wps/Classic6.wps",".rockbox/fonts/16-Adobe-Helvetica.fnt",".rockbox/rocks/apps/weather.rock",".rockbox/rocks/demos/pictureflow.rock","Mac/Daily.command","Mac/Prepare Song Names.command","Mac/ClassicNames.pl","Install.txt"]:
                   assert name in z.namelist(), name
               for line in z.read("Firmware.sha256").decode().splitlines():
                   digest, name = line.split("  ", 1)
                   assert hashlib.sha256(z.read(name)).hexdigest() == digest, name
           PY
-          sha256sum Classic-OS-6.0-RC1.zip > Classic-OS-6.0-RC1.zip.sha256
+          sha256sum Classic-OS-6.0-RC2.zip > Classic-OS-6.0-RC2.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Classic-OS-6.0-RC1-ipodvideo-32mb
+          name: Classic-OS-6.0-RC2-ipodvideo-32mb
           path: |
-            Classic-OS-6.0-RC1.zip
-            Classic-OS-6.0-RC1.zip.sha256
+            Classic-OS-6.0-RC2.zip
+            Classic-OS-6.0-RC2.zip.sha256
           if-no-files-found: error

@@ -33,6 +33,9 @@
 #include "buffering.h"
 
 #include "metadata/metadata_common.h"
+#ifdef IPOD_VIDEO
+#include "classic_names.h"
+#endif
 
 static bool get_shn_metadata(int fd, struct mp3entry *id3)
 {
@@ -469,6 +472,9 @@ bool get_metadata_ex(struct mp3entry* id3, int fd, const char* trackname, int fl
         wipe_mp3entry(id3); /* ensure the mp3entry is clear */
     }
 
+#ifdef IPOD_VIDEO
+    if (success) classic_names(id3, trackname, fd);
+#endif
     if ((flags & METADATA_CLOSE_FD_ON_EXIT))
         close(fd);
     else

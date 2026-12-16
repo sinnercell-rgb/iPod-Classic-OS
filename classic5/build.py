@@ -1,6 +1,6 @@
 """Package an ipodvideo Rockbox zip with Classic 6 active at first boot."""
 from pathlib import Path
-import subprocess,tempfile,hashlib
+import subprocess,tempfile,hashlib,re
 import zipfile,sys,struct,math
 src,dst=map(Path,sys.argv[1:])
 here=Path(__file__).resolve().parent
@@ -19,6 +19,7 @@ line selector end color: 146CC3
 line selector text color: FFFFFF
 font: /.rockbox/fonts/16-Adobe-Helvetica-Bold.fnt
 show icons: off
+playlist viewer track display: title from tags
 scrollbar: off
 statusbar: top
 list separator height: off
@@ -27,23 +28,44 @@ ui viewport: -
 put('config.cfg',cfg)
 put('themes/Classic6.cfg',cfg)
 root=here.parent
+def extended(data, donor):
+    # Keep the existing Latin metrics, fill gaps for Greek and Cyrillic.
+    extra=(root/'fonts'/donor).read_bytes()
+    present=set(map(int,re.findall(rb'^ENCODING (\d+)',data,re.M)))
+    glyphs=[]
+    for block in re.findall(rb'^STARTCHAR .*?^ENDCHAR\n',extra,re.M|re.S):
+        enc=re.search(rb'^ENCODING (\d+)',block,re.M)
+        if not enc:continue
+        code=int(enc[1])
+        if 0x370<=code<=0x52f and code not in present:
+            glyphs.append(block)
+            present.add(code)
+    data=re.sub(rb'^CHARS (\d+)',lambda m:b'CHARS '+str(int(m[1])+len(glyphs)).encode(),data,flags=re.M)
+    return data.replace(b'ENDFONT',b''.join(glyphs)+b'ENDFONT')
 with tempfile.TemporaryDirectory() as tmp:
-    for font in ['18-Adobe-Helvetica-Bold','12-Adobe-Helvetica','16-Adobe-Helvetica-Bold','16-Adobe-Helvetica']:
-        source=root/'fonts'/(font+'.bdf')
+    notices=[]
+    for font in ['18-Adobe-Helvetica-Bold','12-Adobe-Helvetica','16-Adobe-Helvetica-Bold','16-Adobe-Helvetica','24-Classic6']:
+        srcfont='16-Adobe-Helvetica-Bold' if font=='24-Classic6' else font
+        data=(root/'fonts'/(srcfont+'.bdf')).read_bytes()
+        notices.append(data.split(b'STARTPROPERTIES')[0])
+        if font.startswith('18-'):
+            data=extended(data,'18-Fixed-Bold.bdf')
+        elif not font.startswith('12-'):
+            data=extended(data,'15-Adobe-Helvetica.bdf')
+        if font=='24-Classic6':
+            data=data.replace(b'FONT_ASCENT 13',b'FONT_ASCENT 17').replace(b'FONT_DESCENT 3',b'FONT_DESCENT 7')
+        source=Path(tmp)/(font+'.bdf')
+        source.write_bytes(data)
         subprocess.run([root/'tools/convbdf','-f',source],cwd=tmp,check=True)
-        put('fonts/'+font+'.fnt',(Path(tmp)/(font+'.fnt')).read_bytes())
-    # Four pixels of leading on either side leave the bitmap glyphs intact.
-    menu=Path(tmp)/'24-Classic6.bdf'
-    original=(root/'fonts/16-Adobe-Helvetica-Bold.bdf').read_bytes()
-    menu.write_bytes(original.replace(b'FONT_ASCENT 13',b'FONT_ASCENT 17').replace(b'FONT_DESCENT 3',b'FONT_DESCENT 7'))
-    subprocess.run([root/'tools/convbdf','-f',menu],cwd=tmp,check=True)
-    put('fonts/24-Classic6.fnt',menu.with_suffix('.fnt').read_bytes())
-put('docs/Classic6-fonts.txt' ,source.read_bytes().split(b'STARTPROPERTIES')[0])
+        put('fonts/'+font+'.fnt',source.with_suffix('.fnt').read_bytes())
+notices.append((root/'fonts/15-Adobe-Helvetica.bdf').read_bytes().split(b'STARTPROPERTIES')[0])
+notices.append(b'Additional glyphs from 18-Fixed-Bold.bdf. Public domain font.')
+put('docs/Classic6-fonts.txt',b'\n'.join(notices))
 put('docs/Classic6.txt',(here/'README.md').read_bytes())
 put('docs/COPYING', (root/'docs/COPYING').read_bytes())
 files['Sync Weather.command']=(here/'Sync Weather.command').read_bytes()
 for script in sorted((here/'Mac').glob('*')):
-    if script.suffix == ".command":files['Mac/'+script.name]=script.read_bytes()
+    if script.suffix in (".command", ".pl"):files['Mac/'+script.name]=script.read_bytes()
 files['Install.txt']=(here/'Install.txt').read_bytes()
 def blend(a,b,t):
     return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
