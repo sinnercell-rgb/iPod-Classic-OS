@@ -3,23 +3,22 @@
 %xl(T,play.bmp,0,0,2)
 %Fl(2,12-Adobe-Helvetica.fnt)
 %Fl(3,16-Adobe-Helvetica-Bold.fnt)
-%xl(P,sleeve.bmp)
 %xl(I,icons.bmp,0,0,15)
-%Vi(f,4,26,312,214,1)
-%Vi(m,0,25,159,215,1)
+%Vi(f,6,26,308,214,1)
+%Vi(m,0,26,176,214,1)
 %V(0,0,1,1,2)
-%?cs<%VI(m)%Lb(row,159,26)%Vd(a)|%VI(f)%Vd(b)>
-%Vl(a,5,4,92,19,3)
-%aliPod
-%Vl(a,124,5,30,14,2)
+%?cs<%VI(m)%Lb(row,176,23)%Vd(a)|%VI(f)%Vd(b)>
+%Vl(a,9,3,200,22,3)
+%alClassic Library
+%Vl(a,282,5,30,14,2)
 %xd(B,%bl)
-%Vl(a,104,5,14,14,2)
+%Vl(a,261,5,14,14,2)
 %?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
-%Vl(b,40,4,240,20,3)
-%ac%?Lt<%Lt|iPod>
+%Vl(b,40,3,240,22,3)
+%ac%?Lt<%Lt|Library>
 %Vl(b,282,5,30,14,2)
 %xd(B,%bl)
 %Vl(b,8,5,14,14,2)
 %?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
-%Vl(row,0,1,159,24,1)
-%?Lc<%Vg(65B3EE,1562AC,FFFFFF)%Vs(gradient)|> %LT%?Lc<%ar%> |>
+%Vl(row,5,0,166,23,1)
+%?Lc<%Vg(2B777A,185B60,FFFFFF)%Vs(gradient)|> %LT%?Lc<%ar%> |>
