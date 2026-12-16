@@ -1,0 +1,55 @@
+name: Classic OS 5.0 RC3 - iPod Video 32MB
+on:
+  push:
+    branches: [classic-os-5.0-rc3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      VERSION: Classic-5.0-RC3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev wget curl patch unzip zip autoconf automake libtool libtool-bin python3
+      - name: Rockbox ARM toolchain
+        run: |
+          mkdir -p "$HOME/rbtool"
+          bash tools/rockboxdev.sh --target=a --prefix="$HOME/rbtool"
+          echo "$HOME/rbtool/bin" >> "$GITHUB_PATH"
+      - name: Compile RC3 firmware (not bootloader)
+        run: |
+          arm-elf-eabi-gcc --version
+          mkdir build-ipod
+          cd build-ipod
+          ../tools/configure --target=ipodvideo --ram=32 --type=n
+          make -j2
+          make zip
+      - name: Package custom UI and scripts
+        run: |
+          python3 classic5/build.py build-ipod/rockbox.zip Classic-OS-5.0-RC3.zip
+          python3 - <<'PY'
+          import zipfile, hashlib
+          with zipfile.ZipFile("Classic-OS-5.0-RC3.zip") as z:
+              assert z.testzip() is None
+              assert z.read(".rockbox/rockbox.ipod")[4:8] == b"ipvd"
+              info = z.read(".rockbox/rockbox-info.txt")
+              assert b"Target: ipodvideo\n" in info
+              assert b"Version: Classic-5.0-RC3\n" in info, info
+              for name in [".rockbox/wps/Classic5.sbs",".rockbox/wps/Classic5.wps",".rockbox/fonts/16-Adobe-Helvetica.fnt",".rockbox/rocks/apps/weather.rock",".rockbox/rocks/demos/pictureflow.rock","Mac/Daily.command","Install.txt"]:
+                  assert name in z.namelist(), name
+              for line in z.read("Firmware.sha256").decode().splitlines():
+                  digest, name = line.split("  ", 1)
+                  assert hashlib.sha256(z.read(name)).hexdigest() == digest, name
+          PY
+          sha256sum Classic-OS-5.0-RC3.zip > Classic-OS-5.0-RC3.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Classic-OS-5.0-RC3-ipodvideo-32mb
+          path: |
+            Classic-OS-5.0-RC3.zip
+            Classic-OS-5.0-RC3.zip.sha256
+          if-no-files-found: error
