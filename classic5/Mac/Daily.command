@@ -1,5 +1,5 @@
 #!/bin/bash
-# Single-user, local Greek podcast generator and USB queue. No credentials.
+# Single-user, local English ChatGPT note podcast generator and USB queue. No credentials.
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin TZ=Europe/Athens
@@ -14,21 +14,19 @@ day=$(date +%F)
 if (( 10#$(date +%H) < 8 )); then day=$(date -v-1d +%F); fi
 tmp=$(mktemp -d "$home/.work.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-voice=$(/usr/bin/say -v '?' | awk '!found && /[[:space:]]el[_-]GR[[:space:]]/ {found=1;sub(/[[:space:]]+el[_-]GR.*/,"");print}')
+voice=$(/usr/bin/say -v '?' | awk '/^Daniel[[:space:]]+en[_-]GB[[:space:]]/ {preferred="Daniel"} /[[:space:]]en[_-](GB|US)[[:space:]]/ && !first {first=$0; sub(/[[:space:]]+en[_-](GB|US).*/,"",first)} END {print (preferred ? preferred : first)}')
 build_audio() {
-    local edition=ECB input="Inbox/Brief-$day.txt" rate=135 seconds
-    if [[ -s "$input" && ! -L "$input" ]]; then edition=Note; fi
-    local out="Audio/$day-$edition"
+    local input="Inbox/Brief-$day.txt" rate=135 seconds
+    local out="Audio/$day-Note-EN"
     [[ ! -s "$out.m4a" ]] || return 0
-    [ -n "$voice" ] || { echo "Install a Greek system voice first.";return 1; }
-    if [[ $edition = Note ]]; then
-        [[ $(wc -c <"$input") -le 24000 ]] || return 1
-        tr -d '[]' <"$input" >"$tmp/text" || return 1
-    else
-        curl --fail --silent --show-error --max-time 25 --retry 1 https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml -o "$tmp/rates" || return 1
-        [[ $(wc -c <"$tmp/rates") -lt 120000 ]] || return 1
-        osascript -l JavaScript Brief.js "$day" "$(cat "$tmp/rates")" >"$tmp/text" || return 1
+    if [[ ! -s "$input" || -L "$input" ]]; then echo "Waiting for English ChatGPT note: $input";return 0;fi
+    [ -n "$voice" ] || { echo "Install an English system voice first.";return 1; }
+    [[ $(wc -c <"$input") -le 24000 ]] || return 1
+    # Reject Greek text so an old transcript cannot be voiced in English.
+    if LC_ALL=en_US.UTF-8 /usr/bin/perl -CSD -ne 'exit 1 if /\p{Greek}/; END {}' "$input"; then :; else
+        echo "Expected an English transcript, not Greek.";return 1
     fi
+    tr -d '[]' <"$input" >"$tmp/text" || return 1
     [[ $(wc -w <"$tmp/text") -ge 120 ]] || return 1
     for pass in 1 2; do
         say -v "$voice" -r "$rate" -f "$tmp/text" -o "$tmp/$pass.aiff" || return 1
@@ -52,7 +50,7 @@ for f in /Volumes/*/.rockbox/classic-pair.txt; do
     root=${f%/.rockbox/*}
     [[ ! -L "$root/.rockbox" && -f "$root/.rockbox/rocks/apps/weather.rock" ]] || continue
     grep -qx 'Target: ipodvideo' "$root/.rockbox/rockbox-info.txt" || continue
-    grep -qx 'Version: Classic-5.0-RC2' "$root/.rockbox/rockbox-info.txt" || continue
+    grep -qx 'Version: Classic-5.0-RC3' "$root/.rockbox/rockbox-info.txt" || continue
     devices+=("$root")
 done
 [[ ${#devices[@]} = 1 ]] || exit 0
@@ -61,8 +59,8 @@ root=${devices[0]}
 mkdir -p "$root/Podcasts"
 # Newest seven dates only. Never remove an existing recording.
 days=0;last=
-for src in $(printf '%s\n' Audio/????-??-??-{Note,ECB}.m4a | LC_ALL=C sort -r); do
-    [[ -f "$src" && ! -L "$src" && "$src" =~ ^Audio/[0-9-]+-(Note|ECB)\.m4a$ ]] || continue
+for src in $(printf '%s\n' Audio/????-??-??-Note-EN.m4a | LC_ALL=C sort -r); do
+    [[ -f "$src" && ! -L "$src" && "$src" =~ ^Audio/[0-9-]+-Note-EN\.m4a$ ]] || continue
     d=${src:6:10}
     [[ "$last" != "$d" ]] || continue
     last=$d;days=$((days+1)); [[ $days -le 7 ]] || break
