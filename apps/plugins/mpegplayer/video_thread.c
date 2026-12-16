@@ -62,7 +62,12 @@ static int video_num_skipped SHAREDBSS_ATTR;
 
 /* TODO: Check if 4KB is appropriate - it works for my test streams,
    so maybe we can reduce it. */
+#ifdef SIMULATOR
+/* Hosted libc and the SDL debug logger need a host-sized stack. */
+#define VIDEO_STACKSIZE (2*DEFAULT_STACK_SIZE)
+#else
 #define VIDEO_STACKSIZE (4*1024)
+#endif
 static uint32_t video_stack[VIDEO_STACKSIZE / sizeof(uint32_t)] IBSS_ATTR;
 static struct event_queue video_str_queue SHAREDBSS_ATTR;
 static struct queue_sender_list video_str_queue_send SHAREDBSS_ATTR;

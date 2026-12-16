@@ -1,6 +1,6 @@
 """Package an ipodvideo Rockbox zip with Classic 5 active at first boot."""
 from pathlib import Path
-import subprocess,tempfile
+import subprocess,tempfile,hashlib
 import zipfile,sys,struct,math
 src,dst=map(Path,sys.argv[1:])
 here=Path(__file__).resolve().parent
@@ -37,6 +37,8 @@ put('docs/Classic5.txt',(here/'README.md').read_bytes())
 put('docs/COPYING', (root/'docs/COPYING').read_bytes())
 put('wps/Classic5/sleeve.bmp',(here/'sleeve.bmp').read_bytes())
 files['Sync Weather.command']=(here/'Sync Weather.command').read_bytes()
+for script in sorted((here/'Mac').glob('*')):
+    if script.suffix in ('.command','.js'):files['Mac/'+script.name]=script.read_bytes()
 files['Install.txt']=(here/'Install.txt').read_bytes()
 def blend(a,b,t):
     return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
@@ -70,6 +72,21 @@ def symbol(x,y):
         if 28<abs(X)<48 and abs(Y)<33-abs(X)*.35:
             return (235,141,84) if X<0 else (109,179,164)
         return blend((25,33,49),(77,92,118),y/107)
+    if i==11:
+        on=(abs(Y)<28 and abs(X)<36 and (abs(Y)>23 or abs(X)>30) and not(abs(Y)>23 and x%12<6)) or (-10<X<18 and abs(Y)<(18-X)*.65)
+        return (255,255,255) if on else blend((89,105,129),(15,22,32),y/107)
+    if i==12:
+        a=math.atan2(Y,X)+math.pi
+        if r<12:return (255,190,20)
+        if r<30+10*math.cos(10*a):return (255,130+int(60*math.cos(10*a)),15)
+        return blend((96,183,250),(43,137,68),y/108)
+    if i==13:
+        on=(abs(X)<30 and abs(abs(Y)-min(19,abs(X)*1.1))<3) or (15<X<34 and abs(abs(Y)-19)<34-X and X>23)
+        return (255,255,255) if on else blend((113,210,172),(10,122,104),y/108)
+    if i==14:
+        if math.hypot(X+14,Y+13)<21:return (255,203,39)
+        if (math.hypot(X-6,Y)<19 or math.hypot(X+14,Y-10)<15 or math.hypot(X-23,Y-13)<12 or (-15<X<24 and 8<Y<25)):return (250,252,255)
+        return blend((42,130,220),(100,207,251),y/108)
     if i==0:return tile(x,y)
     if i==1:on=6<=abs(X)<32 and 6<=abs(Y)<32
     if i==2:on=13<r<28+8*(math.cos(8*math.atan2(X,Y))>.2)
@@ -129,7 +146,7 @@ def progress(x,y):
     return [(26,97,153),(159,219,255),(117,194,251),(91,175,246),(73,158,236),
             (33,137,231),(16,123,223),(34,139,238),(68,158,245),(36,98,165)][y]
 put('wps/Classic5/progress.bmp',bmp(292,10,progress))
-put('wps/Classic5/icons.bmp',bmp(108,1188,polished))
+put('wps/Classic5/icons.bmp',bmp(108,1620,polished))
 
 def battery(x,y):
     i,y=divmod(y,14)
@@ -165,3 +182,8 @@ with zipfile.ZipFile(src) as z:
             entry.create_system=3
             entry.external_attr=(0o100755 if name.endswith('.command') else 0o100644)<<16
             out.writestr(entry,data,compress_type=zipfile.ZIP_DEFLATED)
+
+with zipfile.ZipFile(dst,'a',zipfile.ZIP_DEFLATED) as out:
+    manifest=''.join(hashlib.sha256(out.read(n)).hexdigest()+'  '+n+'\n'
+                     for n in sorted(out.namelist()) if n.startswith('.rockbox/') and not n.endswith('/'))
+    out.writestr('Firmware.sha256',manifest.encode())

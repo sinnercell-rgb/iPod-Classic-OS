@@ -1,50 +1,105 @@
-Classic OS 5.0 RC1    |    Mac guide for iPod Video
-===================================================
-Release candidate for an iPod already running Rockbox. Tested in the
-simulator only. Wait for device validation if this is your daily player.
-Do not format the iPod, change its bootloader or merge firmware folders.
+CLASSIC OS 5.0 RC2     |     Mac trial guide for iPod Video 30 GB
 
-Before copying
-1. Extract the ZIP on your Mac. Press Command + Shift + period in Finder
-   to reveal .rockbox. Verify rockbox.ipod and config.cfg are inside.
-2. Connect your iPod. Its current .rockbox/rockbox-info.txt must say
-   Target: ipodvideo. Stop if that line differs or the file is missing.
-3. Back up your music and the entire current .rockbox folder separately
-   on your Mac. Verify the backup has rockbox.ipod and your saved settings.
+This is evaluation firmware. The simulator cannot validate physical USB,
+storage, startup, battery life or the Mac scripts. If you have no backup
+or no way to remount the iPod, keep your current firmware.
 
-Install and reverse
-4. Rename the iPod's .rockbox to .rockbox_before5. If that name is taken,
-   use an unused name and note it. Keep all existing backups.
-5. Copy the extracted .rockbox folder to the top level of the iPod.
-   Check for .rockbox/rockbox.ipod and .rockbox/config.cfg. Leave
-   iPod_Control alone. Keep Sync Weather.command on your Mac.
-6. Eject safely, disconnect and hold Menu + Center until the iPod restarts.
-   Check for the split screen with Music highlighted in blue.
+1  Rehearse recovery first
 
-To roll back while mounted, rename the new .rockbox to .rockbox_trial5
-(or another unused name). Rename the old folder back to .rockbox, eject
-and restart. If the disk will not mount, avoid Finder's erase or restore.
+Charge the iPod. Confirm your existing Rockbox installation starts and
+the iPod mounts in Finder as a disk. Do not initialize, erase, restore
+or reformat it. Cancel any music library replacement prompt.
+With Hold off, hold Menu and Center until the iPod restarts. At the
+Apple logo immediately hold Center and Play/Pause together until Disk
+Mode appears. Connect to the Mac. Confirm it mounts, eject safely and
+restart with Menu and Center. Stop if that recovery path fails.
 
-Your library
-* Open Music. Choose Yes to scan songs, allow scanning to finish
-  and restart if prompted. Follow the prompts to complete indexing.
-* Music > Cover Flow uses album tags and artwork. For best results put a
-  cover.jpg beside each album's tracks before indexing. Select an album
-  and then a track. Hold Menu in Cover Flow for cache options.
-* Copy individual files into top-level folders named Photos, Videos and
-  Podcasts. Create missing folders. Use JPEG, MPEG-1/2 video or MP3
-  respectively. The optional Podcasts folder includes a prototype sample.
-  Copy only the sample file if you already have a Podcasts folder.
-  It is an old demonstration recording, not current financial information.
-  New episodes require manual copying. A Previous Episodes subfolder can
-  be used for archived audio. Shuffle Songs uses all indexed audio.
-* Extras opens games, Clock and Calendar. Menu goes back.
-* For Athens weather, scroll one row below Now Playing. With the iPod
-  mounted, run Sync Weather.command on your online Mac each time you
-  want a new five-day snapshot. It uses Open-Meteo and Athens coordinates.
-  If Finder blocks the unsigned script, review its text before running
-  it. In Terminal type /bin/bash followed by a space, drag the script in
-  and press Return. Eject and reopen Weather. Check the displayed date.
-  Failed downloads leave the previous snapshot in place.
+2  Prepare a verified backup
 
-See .rockbox/docs/Classic5.txt for build details and known limitations.
+Extract the ZIP on your Mac. Press Command + Shift + period in Finder
+to show hidden folders. The iPod's .rockbox/rockbox-info.txt must say
+Target: ipodvideo. The 64 MB build label is shared across iPod Video
+models. The running firmware detects memory. Do not proceed on a
+different target or an iPod without a working Rockbox bootloader.
+
+Back up your music, iPod_Control and other irreplaceable files to the Mac.
+From the extracted Mac folder run Check and Back Up.command. Review
+unsigned scripts before opening. If you cannot run a script, stop and
+inspect the error. Never disable macOS security. The checker reads the
+device and copies only its current .rockbox to a new folder in your
+home directory. Wait for "Firmware backup verified" and keep its path.
+If a comparison fails, leave the original in place.
+
+3  Stage and switch in Finder
+
+On the Mac make a duplicate of the extracted .rockbox folder, named
+.RC2_stage. Copy this duplicate to the top level of the mounted iPod.
+Do not merge or replace anything. To compare, type diff -qr followed
+by a space in Terminal. Drag the original extracted .rockbox from the
+Mac into Terminal, add a space, then drag the iPod's .RC2_stage and
+press Return. Proceed only if there are no differences or errors.
+
+Rename the iPod's existing .rockbox to .rockbox_before_RC2. Immediately
+rename the iPod's .RC2_stage to .rockbox. If the second rename fails,
+return .rockbox_before_RC2 to .rockbox before disconnecting. Verify
+.rockbox/rockbox.ipod and .rockbox/config.cfg. Eject safely, disconnect
+and hold Menu and Center to restart. Do not install a bootloader.
+
+4  First test before enabling automatic transfers
+
+Keep volume low. Check the right pane changes on each menu row. Select
+Music, accept Scan songs now, allow scanning to finish, reboot and accept
+Update Now if prompted. Wait for indexing. Try one tagged album with a
+cover.jpg beside its music. Try Music > Cover Flow, choose a track,
+pause, go back with Menu, then repeat. Test Shuffle, Playlists, Extras,
+sleep, wake and a second restart. Reconnect and verify USB mounting.
+Use folders Videos, Photos and Podcasts at the top level. Test a small
+JPEG, an MPEG-1/2 video and a short MP3 or AAC file. Avoid deleting files
+during testing. The full database can include podcast audio in Shuffle.
+
+5  Optional daily Greek podcast and Athens weather
+
+Use a recent macOS version with a Greek system voice. In Terminal use
+say -v '?' and look for el_GR. Install a Greek voice in Accessibility
+speech settings if missing. Keep the date, time and time zone correct.
+Run Mac/Enable Daily.command from the extracted folder with only the
+tested iPod connected. It asks for PAIR before setting up the login
+agent, pairing marker and local folders. It never writes firmware.
+Keep the iPod mounted until the first generation finishes. The Mac may
+request removable drive access. Use Finder to eject after copies finish.
+Check Podcasts for a dated .m4a and scroll below Now Playing for Weather.
+If an agent cannot access the drive, run Daily.command in the installed
+folder manually while mounted. Check Errors.log before trying again.
+
+The Mac checks every five minutes and at disk mount while logged in.
+At or after 08:00 Athens time it generates one approximately 150-second
+episode per day, including after waking. With no supplied transcript,
+the ECB edition uses dated EUR/USD reference rates, a euro example and
+a rotating educational lesson. It does not read your brokerage account.
+Data source https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml
+Weather uses Open-Meteo and updates on connection when due every three
+hours. A disconnected iPod has only the last snapshot. Check its date.
+
+For the exact ChatGPT briefing, download Brief-YYYY-MM-DD.txt from that
+morning's note and place it in the installed Inbox. Use today's date.
+The next check generates the Note edition, even if ECB was already
+copied. The Mac cannot fetch your private ChatGPT files by itself.
+If both recordings are on the iPod, choose Note. If the Mac is asleep
+or logged out there is no immediate transfer. The most recent seven
+recorded dates are queued for the paired player. Existing files are
+never overwritten. Manage old audio manually to conserve space.
+
+Finder > Go > Go to Folder
+~/Library/Application Support/Classic5/
+Audio holds transcripts and audio. Inbox is for plain text only.
+Daily.log and Errors.log show background agent activity. These files
+are local. Disable Daily.command stops future work and keeps the files.
+Run it before rollback. The login item is local.classic5.daily.
+
+6  Roll back at the first freeze, storage error or unexpected restart
+
+Use Disk Mode from step 1 if necessary. With the drive mounted rename
+the trial .rockbox to .rockbox_RC2_test (use an unused name). Rename
+.rockbox_before_RC2 to .rockbox. Check rockbox.ipod is inside. Eject,
+disconnect and restart. Keep your separate Mac backup. If the iPod
+does not mount, stop. Do not use Restore or Disk Utility Erase.

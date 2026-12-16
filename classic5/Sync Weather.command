@@ -4,6 +4,7 @@ set -eu
 shopt -s nullglob
 targets=()
 for info in /Volumes/*/.rockbox/rockbox-info.txt; do
+    if [[ $# -gt 0 && "${info%/.rockbox/*}" != "$1" ]]; then continue; fi
     if grep -qx 'Target: ipodvideo' "$info" && [[ -f "${info%/*}/rocks/apps/weather.rock" ]]; then
         targets+=("${info%/*}")
     fi

@@ -4,12 +4,11 @@
 %Fl(2,12-Adobe-Helvetica.fnt)
 %Fl(3,16-Adobe-Helvetica-Bold.fnt)
 %xl(P,sleeve.bmp)
+%xl(I,icons.bmp,0,0,15)
 %Vi(f,4,26,312,214,1)
 %Vi(m,0,25,159,215,1)
 %V(0,0,1,1,2)
 %?cs<%VI(m)%Lb(row,159,26)%Vd(a)|%VI(f)%Vd(b)>
-%Vl(a,160,0,160,240,1)
-%xd(P)
 %Vl(a,5,4,92,19,3)
 %aliPod
 %Vl(a,124,5,30,14,2)

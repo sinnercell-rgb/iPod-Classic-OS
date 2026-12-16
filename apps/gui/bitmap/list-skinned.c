@@ -181,6 +181,80 @@ bool skinlist_get_item(struct screen *display, struct gui_synclist *list, int x,
     return true;
 }
 
+#ifdef IPOD_VIDEO
+#include "core_alloc.h"
+#include "audio.h"
+#include "metadata.h"
+/* Draw only during a live main list pass. No references survive the draw. */
+static void classic_panel(struct gui_synclist *list, struct gui_wps *wps)
+{
+    if (get_current_activity()!=ACTIVITY_MAINMENU || !list->nb_items ||
+        strcmp((char *)global_settings.sbs_file,"Classic5")) return;
+    char buf[128];
+    const unsigned char *raw=list->callback_get_item_name(list->selected_item,list->data,buf,sizeof(buf));
+    if (!raw) return;
+    const char *name=P2STR(raw);
+    static const struct {const char *key,*detail; int icon;} cards[]={
+        {"Music","", -1},{"Videos","Movies",11},{"Photos","Photo Library",12},
+        {"Podcasts","Daily Brief",6},{"Extras","Games & Tools",1},
+        {"Settings","Preferences",2},{"Shuffle Songs","All Songs",13},
+        {"Now Playing","No track",3},{"Weather","Athens",14},
+        {"Cover Flow","Albums",10},{"Playlists","Saved Lists",7},
+        {"Files","Browse",4},{"System","Information",8},{"Bookmarks","Resume",7},
+        {"Shortcuts","Quick Access",9},{"Recording","Recorder",5}
+    };
+    int index=8;
+    const char *detail="iPod";
+    for(unsigned i=0;i<ARRAYLEN(cards);i++)
+        if (!strcmp(name,cards[i].key)) { index=cards[i].icon;detail=cards[i].detail;break; }
+    struct viewport vp=*list->parent[SCREEN_MAIN];
+    vp.x=160;vp.y=0;vp.width=160;vp.height=240;
+    struct viewport *old=lcd_set_viewport(&vp);
+    if(index>=0){
+        for(int y=0;y<240;y++){
+            int t=MIN(160,y);
+            lcd_set_foreground(LCD_RGBPACK(217+38*t/160,223+32*t/160,230+25*t/160));
+            lcd_hline(0,159,y);
+        }
+    }
+    char *base=get_skin_buffer(wps->data);
+    struct skin_token_list *link=SKINOFFSETTOPTR(base,wps->data->images);
+    while(link){
+        struct wps_token *token=SKINOFFSETTOPTR(base,link->token);
+        struct gui_img *img=token ? SKINOFFSETTOPTR(base,token->value.data) : NULL;
+        if(img && img->loaded && img->buflib_handle>0 &&
+           ((index<0 && img->bm.width==160 && img->bm.height==240) ||
+            (index>=0 && img->bm.width==108 && img->subimage_height==108 && index<img->num_subimages))){
+            struct bitmap bm=img->bm;
+            bm.data=core_get_data(img->buflib_handle);
+            if(index<0) lcd_bmp_part(&bm,0,0,0,0,160,240);
+            else lcd_bmp_part(&bm,0,index*108,26,29,108,108);
+            break;
+        }
+        link=SKINOFFSETTOPTR(base,link->next);
+    }
+    if(index>=0){
+        int w,h;
+        lcd_set_drawmode(DRMODE_FG);
+        lcd_set_foreground(LCD_RGBPACK(25,36,49));
+        lcd_getstringsize(name,&w,&h);
+        lcd_putsxy(MAX(4,(160-w)/2),147,name);
+        lcd_set_foreground(LCD_RGBPACK(79,98,120));
+        if(index==3 && (audio_status() & AUDIO_STATUS_PLAY)){
+            struct mp3entry *id3=audio_current_track();
+            detail=(id3 && id3->title) ? id3->title : "Playing";
+        }
+        lcd_getstringsize(detail,&w,&h);
+        lcd_putsxy(MAX(4,(160-w)/2),174,detail);
+        lcd_set_drawmode(DRMODE_SOLID);
+    }
+    lcd_set_foreground(LCD_RGBPACK(151,159,168));
+    lcd_vline(0,0,239);
+    lcd_update_viewport();
+    lcd_set_viewport(old);
+}
+#endif
+
 bool skinlist_draw(struct screen *display, struct gui_synclist *list)
 {
     int cur_line, display_lines;
@@ -283,6 +357,7 @@ bool skinlist_draw(struct screen *display, struct gui_synclist *list)
     current_row = -1;
     display->set_viewport(parent);
 #ifdef IPOD_VIDEO
+    classic_panel(list,&wps);
     extern void classic_list_transition(void);
     classic_list_transition();
 #endif
