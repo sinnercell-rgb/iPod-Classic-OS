@@ -11,7 +11,19 @@ static bool classic_blank(const char *s)
 static void classic_names(struct mp3entry *id3, const char *path, int audio_fd)
 {
     static const char prefix[] = "/ipod_control/music/";
-    if (strncasecmp(path, prefix, sizeof(prefix)-1)) return;
+    /* The scanner and player can qualify a file with a volume prefix.
+     * Hash the same Apple-relative path as ClassicNames.pl. Only change
+     * our local pointer. The original path is still used for playback.
+     * Match a complete component and retain the Fxx folder and extension. */
+    const char *apple = NULL;
+    for (const char *p = path; (p = strchr(p, '/')) != NULL; ++p) {
+        if (!strncasecmp(p, prefix, sizeof(prefix)-1)) {
+            if (apple) return; /* ambiguous nested library */
+            apple = p;
+        }
+    }
+    if (!apple) return;
+    path = apple;
     const char *leaf = strrchr(path, '/')+1;
     const char *dot = strrchr(leaf, '.');
     bool title = classic_blank(id3->title) ||
