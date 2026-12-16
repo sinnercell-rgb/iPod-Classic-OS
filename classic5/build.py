@@ -6,18 +6,18 @@ src,dst=map(Path,sys.argv[1:])
 here=Path(__file__).resolve().parent
 files={}
 def put(name,data):files['.rockbox/'+name]=data
-cfg="""root menu order: database, videos, photos, podcasts, plugins, settings, shuffleall, wps, weather, coverflow, playlists, files, system_menu, bookmarks, shortcuts, recording, radio
+cfg="""root menu order: database, wps, coverflow, playlists, shuffleall, podcasts, videos, photos, weather, plugins, settings, files, system_menu, bookmarks, shortcuts, recording, radio
 sbs: /.rockbox/wps/Classic5.sbs
 wps: /.rockbox/wps/Classic5.wps
 fms: -
 backdrop: -
-foreground color: 151D28
-background color: FFFFFF
+foreground color: 1D3035
+background color: FAFAF7
 selector type: bar (gradient)
-line selector start color: 69B7F9
-line selector end color: 1266BC
+line selector start color: 2B777A
+line selector end color: 185B60
 line selector text color: FFFFFF
-font: /.rockbox/fonts/18-Adobe-Helvetica-Bold.fnt
+font: /.rockbox/fonts/16-Adobe-Helvetica.fnt
 show icons: off
 scrollbar: off
 statusbar: top
@@ -28,14 +28,13 @@ put('config.cfg',cfg)
 put('themes/Classic5.cfg',cfg)
 root=here.parent
 with tempfile.TemporaryDirectory() as tmp:
-    for font in ['18-Adobe-Helvetica-Bold','12-Adobe-Helvetica','16-Adobe-Helvetica-Bold']:
+    for font in ['18-Adobe-Helvetica-Bold','12-Adobe-Helvetica','16-Adobe-Helvetica-Bold','16-Adobe-Helvetica']:
         source=root/'fonts'/(font+'.bdf')
         subprocess.run([root/'tools/convbdf','-f',source],cwd=tmp,check=True)
         put('fonts/'+font+'.fnt',(Path(tmp)/(font+'.fnt')).read_bytes())
 put('docs/Classic5-fonts.txt',source.read_bytes().split(b'STARTPROPERTIES')[0])
 put('docs/Classic5.txt',(here/'README.md').read_bytes())
 put('docs/COPYING', (root/'docs/COPYING').read_bytes())
-put('wps/Classic5/sleeve.bmp',(here/'sleeve.bmp').read_bytes())
 files['Sync Weather.command']=(here/'Sync Weather.command').read_bytes()
 for script in sorted((here/'Mac').glob('*')):
     if script.suffix in ('.command','.js'):files['Mac/'+script.name]=script.read_bytes()
@@ -46,9 +45,9 @@ def bmp(w,h,fn):
     data=b''.join(b''.join(bytes(fn(x,y)[::-1]) for x in range(w))+b'\0'*(-3*w%4) for y in reversed(range(h)))
     return struct.pack('<2sIHHIIIIHHIIIIII',b'BM',54+len(data),0,0,54,40,w,h,1,24,0,len(data),0,0,0,0)+data
 def base(x,y):
-    if y<25:return blend((255,255,255),(196,201,209),y/24)
-    if y==25:return (143,150,159)
-    return (255,255,255)
+    if y<25:return (231,237,235)
+    if y==25:return (202,211,209)
+    return (250,250,247)
 def playing(x,y):
     # Recessed track for the dynamic blue fill.
     if 13<=x<=306 and 189<=y<=200:
@@ -100,40 +99,19 @@ def symbol(x,y):
     colors=[(0,0,0),(101,75,185),(64,87,115),(6,143,146),(40,131,197),(208,54,67),(223,116,36),(29,106,179),(69,91,113),(16,144,122)]
     return (255,255,255) if on else blend(blend(colors[i],(255,255,255),.34),colors[i],y/107)
 def panel(x,y):
-    if x==0:return (151,159,168)
-    shade=max(0,29-5*x)
-    t=min(1,(y+0.12*x)/156)
-    c=blend((217,223,230),(255,255,255),t)
-    return tuple(n-shade for n in c)
+    return (241,244,243)
 
 def polished(x,y):
+    # Original compact icon tiles: flat matte palette, no glossy reflections.
     i,y=divmod(y,108)
     X,Y=x-54,y-54
     d=math.hypot(max(abs(X)-35,0),max(abs(Y)-35,0))-11
-    bg=panel(16+x,28+y)
-    if d>0:
-        shadow=math.hypot(max(abs(X-1)-35,0),max(abs(Y-4)-35,0))-11
-        return blend(bg,(36,45,57),max(0,.31-.075*max(shadow,0)))
+    bg=panel(x,y)
+    if d>0:return bg
     c=symbol(x,108*i+y)
-    if d> -1:return blend(c,(25,37,48),.48)
-    if d> -2:return blend(c,(255,255,255),.58 if Y<0 else .19)
-    if i==0:
-        # Compact disc with recessed hub and blue music notes.
-        r=math.hypot(X,Y)
-        if r<40:
-            angle=math.atan2(Y,X)
-            c=blend((153,171,192),(255,255,255),.5+.48*math.sin(4*angle+.04*r))
-            if r<12:c=(204,215,221)
-            if r<6:c=(64,85,110)
-            if 36<r<38:c=(213,222,230)
-        if note(x-3,y-5):c=(25,73,137)
-        if note(x-2,y-3):c=blend((88,175,250),(0,65,161),y/100)
-    if i==2 and c==(255,255,255):c=blend((255,255,255),(145,154,166),y/110)
-    if i==1 and c==(255,255,255):
-        c=[(250,176,49),(98,204,81),(54,155,251),(246,75,92)][int(X>0)+2*int(Y>0)]
-    if y<45+X*X/230:
-        return blend(c,(255,255,255),.29-.002*y)
-    return blend(c,(16,32,49),max(0,(y-69)*.003))
+    if c==(255,255,255):return (250,250,247)
+    c=blend(c,(50,91,93),.48)
+    return blend(c,bg,.35) if d>-1 else c
 def fallback(x,y):
     if x<6 or x>=122:return (255,255,255)
     top=3+(121-x)*9//116
@@ -143,8 +121,7 @@ def fallback(x,y):
     c=tile((x-6)*108//116,min(v,2*h-1-v)*108//h)
     return c if v<h else blend((255,255,255),c,.3*((h+27-v)/27)**2)
 def progress(x,y):
-    return [(26,97,153),(159,219,255),(117,194,251),(91,175,246),(73,158,236),
-            (33,137,231),(16,123,223),(34,139,238),(68,158,245),(36,98,165)][y]
+    return (32,103,109) if y in (0,9) else (43,119,122)
 put('wps/Classic5/progress.bmp',bmp(292,10,progress))
 put('wps/Classic5/icons.bmp',bmp(108,1620,polished))
 
@@ -158,7 +135,7 @@ def battery(x,y):
 def transport(x,y):
     i,y=divmod(y,14)
     lit=(i==0 and 1<x<13 and abs(y-6.5)<(14-x)*.58 or i==1 and x in (2,3,4,8,9,10))
-    return (35,97,163) if lit else (255,0,255)
+    return (36,107,112) if lit else (255,0,255)
 put('wps/Classic5/battery.bmp',bmp(30,154,battery))
 put('wps/Classic5/play.bmp',bmp(14,28,transport))
 put('rocks/demos/pictureflow_emptyslide.bmp',bmp(100,100,lambda x,y:tile(x+4,y+4)))
