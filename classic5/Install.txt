@@ -1,4 +1,4 @@
-CLASSIC OS 5.0 RC3     |     Mac trial guide for iPod Video 30 GB
+CLASSIC OS 6.0 RC1     |     Mac trial guide for iPod Video 30 GB
 
 This is evaluation firmware. The simulator cannot validate physical USB,
 storage, startup, battery life or the Mac scripts. If you have no backup
@@ -30,18 +30,27 @@ device and copies only its current .rockbox to a new folder in your
 home directory. Wait for "Firmware backup verified" and keep its path.
 If a comparison fails, leave the original in place.
 
+Optional artwork before step 3
+
+Music cycles through four original illustrations. For personal covers, put
+four square JPEGs named 1.jpg, 2.jpg, 3.jpg and 4.jpg in a separate folder.
+Run Mac/Prepare Artwork.command and choose that folder. Wait for Finder.
+Use the new Mac folder's .rockbox for both copying and comparing in step 3.
+The stock download stays intact. The optional helper requires sips and Perl.
+Cover Flow uses album artwork from your music independently of this step.
+
 3  Stage and switch in Finder
 
 On the Mac make a duplicate of the extracted .rockbox folder, named
-.RC3_stage. Copy this duplicate to the top level of the mounted iPod.
+.v6RC1_stage. Copy this duplicate to the top level of the mounted iPod.
 Do not merge or replace anything. To compare, type diff -qr followed
 by a space in Terminal. Drag the original extracted .rockbox from the
-Mac into Terminal, add a space, then drag the iPod's .RC3_stage and
+Mac into Terminal, add a space, then drag the iPod's .v6RC1_stage and
 press Return. Proceed only if there are no differences or errors.
 
-Rename the iPod's existing .rockbox to .rockbox_before_RC3. Immediately
-rename the iPod's .RC3_stage to .rockbox. If the second rename fails,
-return .rockbox_before_RC3 to .rockbox before disconnecting. Verify
+Rename the iPod's existing .rockbox to .rockbox_before_v6RC1. Immediately
+rename the iPod's .v6RC1_stage to .rockbox. If the second rename fails,
+return .rockbox_before_v6RC1 to .rockbox before disconnecting. Verify
 .rockbox/rockbox.ipod and .rockbox/config.cfg. Eject safely, disconnect
 and hold Menu and Center to restart. Do not install a bootloader.
 
@@ -55,11 +64,11 @@ pause, go back with Menu, then repeat. Test Shuffle, Playlists, Extras,
 sleep, wake and a second restart. Reconnect and verify USB mounting.
 Use folders Videos, Photos and Podcasts at the top level. Test a small
 JPEG, an MPEG-1/2 video and a short MP3 or AAC file. Avoid deleting files
-during testing. The full database can include podcast audio in Shuffle.
+during testing. Shuffle skips the top-level Podcasts and Audiobooks folders.
 
 5  Optional daily English podcast and Athens weather
 
-Use a recent macOS version with a English system voice. In Terminal use
+Use a recent macOS version with an English system voice. In Terminal use
 say -v '?' and look for en_GB or en_US. Install an English voice in Accessibility
 speech settings if missing. Keep the date, time and time zone correct.
 Run Mac/Enable Daily.command from the extracted folder with only the
@@ -77,8 +86,11 @@ episode per day, including after waking. Without a supplied English transcript, 
 Weather uses Open-Meteo and updates on connection when due every three
 hours. A disconnected iPod has only the last snapshot. Check its date.
 
-For the exact ChatGPT briefing, download Brief-YYYY-MM-DD.txt from that
+For a supplied English briefing, save Brief-YYYY-MM-DD.txt from that
 morning's note and place it in the installed Inbox. Use today's date.
+Use at least 120 English words and at most 24,000 bytes. A Greek note
+needs an English version first. The Classic5 folder and login item are
+reused for compatibility. Disable any earlier agent before upgrading.
 The next check generates the Note-EN edition. The Mac cannot fetch your private ChatGPT files by itself. Existing Greek recordings are retained but are not resent. If the Mac is asleep
 or logged out there is no immediate transfer. The most recent seven
 recorded dates are queued for the paired player. Existing files are
@@ -94,7 +106,7 @@ Run it before rollback. The login item is local.classic5.daily.
 6  Roll back at the first freeze, storage error or unexpected restart
 
 Use Disk Mode from step 1 if necessary. With the drive mounted rename
-the trial .rockbox to .rockbox_RC3_test (use an unused name). Rename
-.rockbox_before_RC3 to .rockbox. Check rockbox.ipod is inside. Eject,
+the trial .rockbox to .rockbox_v6RC1_test (use an unused name). Rename
+.rockbox_before_v6RC1 to .rockbox. Check rockbox.ipod is inside. Eject,
 disconnect and restart. Keep your separate Mac backup. If the iPod
 does not mount, stop. Do not use Restore or Disk Utility Erase.

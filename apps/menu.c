@@ -34,6 +34,7 @@
 #include "file.h"
 #include "menu.h"
 #include "button.h"
+#include "backlight.h"
 #include "kernel.h"
 #include "debug.h"
 #include "usb.h"
@@ -430,9 +431,22 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
             start_action = ACTION_ENTER_MENUITEM;
         }
         else
+        {
+            int poll = HZ;
+#ifdef IPOD_VIDEO
+            bool animate = menu == &root_menu_ && lists.selected_item == 0 &&
+                is_backlight_on(false) && !strcmp((char *)global_settings.sbs_file,"Classic6");
+            if (animate) poll = MAX(1,HZ/16);
+#endif
             action = get_action(CONTEXT_MAINMENU|ALLOW_SOFTLOCK,
-                                list_do_action_timeout(&lists, HZ));
-            /* HZ so the status bar redraws corectly */
+                                list_do_action_timeout(&lists, poll));
+#ifdef IPOD_VIDEO
+            if (animate && action == ACTION_NONE && button_queue_empty()) {
+                extern void classic_idle_panel(struct gui_synclist *);
+                classic_idle_panel(&lists);
+            }
+#endif
+        }
 
         /* query audio status to see if it changed */
         redraw_lists = query_audio_status(&old_audio_status);

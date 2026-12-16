@@ -1009,16 +1009,16 @@ void simplelist_info_init(struct simplelist_info *info, char* title,
 }
 
 #ifdef IPOD_VIDEO
-/* Slide the body below the fixed title. Rotate a joined pair of rows in
+/* Slide both panes together, including the split title. Rotate a joined pair of rows in
  * small steps so the only persistent allocation is one previous body. */
 void classic_list_transition(void)
 {
-    enum { W = LCD_WIDTH, TOP = 26, H = LCD_HEIGHT - TOP };
-    static fb_data previous[H][W], row[2*W];
+    enum { W = LCD_WIDTH, TOP = 0, H = LCD_HEIGHT - TOP };
+    static fb_data previous[H][W], row[W];
     static int last = -1;
     struct frame_buffer_t *buf = FB_CURRENTVP_BUFFER;
     int activity = get_current_activity();
-    if (strcmp((char *)global_settings.sbs_file,"Classic5") ||
+    if (strcmp((char *)global_settings.sbs_file,"Classic6") ||
         buf->stride != W || buf->elems < LCD_WIDTH * LCD_HEIGHT ||
         (activity != ACTIVITY_MAINMENU && activity != ACTIVITY_DATABASEBROWSER)) {
         last = -1;
@@ -1026,29 +1026,34 @@ void classic_list_transition(void)
     }
     fb_data *body = buf->fb_ptr + TOP*W;
     if (last != -1 && last != activity) {
-        static const int offsets[] = {16,52,105,167,229,278,308,W};
-        int pos = 0;
-        for (unsigned i=0; i<ARRAYLEN(offsets); ++i) {
-            int delta = offsets[i]-pos;
-            pos = offsets[i];
-            int shift = activity == ACTIVITY_MAINMENU ? 2*W-delta : delta;
+        static const int offsets[] = {0,10,29,55,89,129,170,208,244,275,296,311,W};
+        long start = current_tick;
+        int pos = 0, step = 0;
+        while (pos < W) {
+            /* Skip missed frames and leave pending events in the input queue. */
+            step = button_queue_empty() ?
+                MIN(12, MAX(step+1, (int)(current_tick-start))) : 12;
+            int next = offsets[step], delta = next-pos;
             for (int y=0;y<H;++y) {
                 fb_data *line = body+y*W;
-                memcpy(row,i ? line : previous[y],sizeof(previous[y]));
-                memcpy(row+W,i ? previous[y] : line,sizeof(previous[y]));
-                int n = MIN(W,2*W-shift);
-                memcpy(line,row+shift,n*sizeof(fb_data));
-                memcpy(line+n,row,(W-n)*sizeof(fb_data));
-                int alt = (shift+W)%(2*W);
-                n = MIN(W,2*W-alt);
-                memcpy(previous[y],row+alt,n*sizeof(fb_data));
-                memcpy(previous[y]+n,row,(W-n)*sizeof(fb_data));
+                if (!pos) {
+                    memcpy(row,line,sizeof(row));
+                    memcpy(line,previous[y],sizeof(row));
+                    memcpy(previous[y],row,sizeof(row));
+                }
+                if (activity == ACTIVITY_MAINMENU) {
+                    memmove(line+delta,line,(W-delta)*sizeof(fb_data));
+                    memcpy(line,previous[y]+W-next,delta*sizeof(fb_data));
+                } else {
+                    memmove(line,line+delta,(W-delta)*sizeof(fb_data));
+                    memcpy(line+W-delta,previous[y]+pos,delta*sizeof(fb_data));
+                }
             }
+            pos = next;
             lcd_update_rect(0,TOP,W,H);
-            if (pos<W) sleep(2);
+            if (pos<W) sleep(1);
         }
-    }
-    memcpy(previous,body,sizeof(previous));
+    } else memcpy(previous,body,sizeof(previous));
     last = activity;
 }
 #endif

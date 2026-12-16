@@ -1,0 +1,26 @@
+%X(header.bmp)
+%xl(B,battery.bmp,0,0,11)
+%xl(T,play.bmp,0,0,2)
+%Fl(2,12-Adobe-Helvetica.fnt)
+%Fl(3,16-Adobe-Helvetica-Bold.fnt)
+%Fl(4,24-Classic6.fnt)
+%xl(I,icons.bmp,0,0,15)
+%xl(P,carousel.bmp,0,0,4)
+%Vi(f,5,21,310,219,4)
+%Vi(m,0,21,160,219,1)
+%V(0,0,1,1,2)
+%?cs<%VI(m)%Lb(row,160,26)%Vd(a)|%VI(f)%Vd(b)>
+%Vl(a,6,2,96,19,3)
+%aliPod
+%Vl(a,125,3,30,14,2)
+%xd(B,%bl)
+%Vl(a,105,3,14,14,2)
+%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
+%Vl(b,40,2,240,19,3)
+%ac%?Lt<%Lt|Library>
+%Vl(b,282,3,30,14,2)
+%xd(B,%bl)
+%Vl(b,8,3,14,14,2)
+%?mp<|%xd(Ta)|%xd(Tb)|%xd(Ta)|%xd(Ta)>
+%Vl(row,0,1,160,24,4)
+%?Lc<%Vg(65B9F7,146CC3,FFFFFF)%Vs(gradient)|> %LT%?Lc<%ar%> |>

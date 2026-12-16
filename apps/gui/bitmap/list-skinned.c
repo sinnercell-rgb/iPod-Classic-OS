@@ -185,12 +185,12 @@ bool skinlist_get_item(struct screen *display, struct gui_synclist *list, int x,
 #include "core_alloc.h"
 #include "audio.h"
 #include "metadata.h"
-/* RC3: compact, allocation-free context card under the shared header. */
+/* Draw from the loaded skin, without reading the disk on wheel input. */
 static void classic_panel(struct gui_synclist *list, struct gui_wps *wps)
 {
     if (get_current_activity()!=ACTIVITY_MAINMENU || !list->nb_items ||
         list->selected_item < 0 || list->selected_item >= list->nb_items ||
-        strcmp((char *)global_settings.sbs_file,"Classic5")) return;
+        strcmp((char *)global_settings.sbs_file,"Classic6")) return;
     char buf[128];
     const unsigned char *raw=list->callback_get_item_name(list->selected_item,list->data,buf,sizeof(buf));
     if (!raw) return;
@@ -209,22 +209,34 @@ static void classic_panel(struct gui_synclist *list, struct gui_wps *wps)
     for(unsigned i=0;i<ARRAYLEN(cards);i++)
         if (!strcmp(name,cards[i].key)) { index=cards[i].icon;detail=cards[i].detail;break; }
     struct viewport vp=*list->parent[SCREEN_MAIN];
-    vp.x=176;vp.y=26;vp.width=144;vp.height=214;
+    vp.x=160;vp.y=0;vp.width=160;vp.height=240;
     struct viewport *old=lcd_set_viewport(&vp);
     /* One flat fill rather than a 240-line gradient on every wheel tick. */
     lcd_set_drawmode(DRMODE_SOLID);
-    lcd_set_foreground(LCD_RGBPACK(241,244,243));
-    lcd_fillrect(0,0,144,214);
+    lcd_set_foreground(LCD_RGBPACK(248,248,248));
+    if(index!=0) lcd_fillrect(0,0,160,240);
     char *base=get_skin_buffer(wps->data);
     struct skin_token_list *link=SKINOFFSETTOPTR(base,wps->data->images);
     while(link){
         struct wps_token *token=SKINOFFSETTOPTR(base,link->token);
         struct gui_img *img=token ? SKINOFFSETTOPTR(base,token->value.data) : NULL;
-        if(img && img->loaded && img->buflib_handle>0 &&
+        if (index==0 && img && img->loaded && img->buflib_handle>0 &&
+            img->bm.width==240 && img->subimage_height==240 && img->num_subimages==4) {
+            struct bitmap bm=img->bm;
+            bm.data=core_get_data(img->buflib_handle);
+            unsigned t=(unsigned)current_tick%(20*HZ);
+            int i=t/(5*HZ), phase=t%(5*HZ);
+            int dx=phase*80/(5*HZ);
+            int n=MAX(0,phase-(5*HZ-HZ/2))*160/(HZ/2);
+            lcd_bmp_part(&bm,(i%2 ? 80-dx : dx)+n,i*240,0,0,160-n,240);
+            if(n) lcd_bmp_part(&bm,i%2 ? 0 : 80,((i+1)%4)*240,160-n,0,n,240);
+            goto shadow;
+        }
+        if(index!=0 && img && img->loaded && img->buflib_handle>0 &&
            img->bm.width==108 && img->subimage_height==108 && index<img->num_subimages){
             struct bitmap bm=img->bm;
             bm.data=core_get_data(img->buflib_handle);
-            lcd_bmp_part(&bm,0,index*108,18,16,108,108);
+            lcd_bmp_part(&bm,0,index*108,26,38,108,108);
             break;
         }
         link=SKINOFFSETTOPTR(base,link->next);
@@ -233,17 +245,34 @@ static void classic_panel(struct gui_synclist *list, struct gui_wps *wps)
     lcd_set_drawmode(DRMODE_FG);
     lcd_set_foreground(LCD_RGBPACK(29,48,53));
     lcd_getstringsize(name,&w,&h);
-    lcd_putsxy(MAX(4,(144-w)/2),133,name);
+    lcd_putsxy(MAX(4,(160-w)/2),157,name);
     lcd_set_foreground(LCD_RGBPACK(70,98,100));
     /* Fixed short labels avoid unbounded text or metadata lifetime issues. */
-    if(index==3 && (audio_status() & AUDIO_STATUS_PLAY)) detail="Playing";
+    if(index==3 && (audio_status() & AUDIO_STATUS_PLAY)) detail=(audio_status() & AUDIO_STATUS_PAUSE) ? "Paused" : "Playing";
     lcd_getstringsize(detail,&w,&h);
-    lcd_putsxy(MAX(4,(144-w)/2),162,detail);
+    lcd_putsxy(MAX(4,(160-w)/2),182,detail);
     lcd_set_drawmode(DRMODE_SOLID);
-    lcd_set_foreground(LCD_RGBPACK(202,211,209));
-    lcd_vline(0,0,213);
+shadow:
+    lcd_set_foreground(LCD_RGBPACK(113,119,124));
+    lcd_vline(0,0,239);
+    if(index!=0) {
+        lcd_set_foreground(LCD_RGBPACK(202,208,211));
+        lcd_vline(1,0,239);
+        lcd_set_foreground(LCD_RGBPACK(226,230,232));
+        lcd_vline(2,0,239);
+    }
     lcd_update_viewport();
     lcd_set_viewport(old);
+}
+
+void classic_idle_panel(struct gui_synclist *list)
+{
+    if (!listcfg[SCREEN_MAIN] || !listcfg[SCREEN_MAIN]->data) return;
+    struct gui_wps wps={.data=listcfg[SCREEN_MAIN]->data};
+    classic_panel(list,&wps);
+    /* Keep the transition source in sync with the current artwork crop. */
+    extern void classic_list_transition(void);
+    classic_list_transition();
 }
 #endif
 

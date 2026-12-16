@@ -50,7 +50,7 @@ for f in /Volumes/*/.rockbox/classic-pair.txt; do
     root=${f%/.rockbox/*}
     [[ ! -L "$root/.rockbox" && -f "$root/.rockbox/rocks/apps/weather.rock" ]] || continue
     grep -qx 'Target: ipodvideo' "$root/.rockbox/rockbox-info.txt" || continue
-    grep -qx 'Version: Classic-5.0-RC3' "$root/.rockbox/rockbox-info.txt" || continue
+    grep -qx 'Version: Classic-6.0-RC1' "$root/.rockbox/rockbox-info.txt" || continue
     devices+=("$root")
 done
 [[ ${#devices[@]} = 1 ]] || exit 0

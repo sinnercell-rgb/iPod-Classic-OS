@@ -328,7 +328,8 @@ int show_logo(void)
     for (int i = 0; i < 19; ++i)
         rb->lcd_vline(153+i, 85+i*2/3, 109-i*2/3);
     rb->lcd_set_foreground(LCD_RGBPACK(27,45,68));
-    rb->lcd_putsxy(124, 141, "CLASSIC OS 5");
+    (void)ver_w;
+    rb->lcd_putsxy(124, 141, "CLASSIC OS 6");
 #elif defined(SANSA_CLIP) || defined(SANSA_CLIPV2) || defined(SANSA_CLIPPLUS)
     /* display the logo in the blue area of the screen (bottom 48 pixels) */
     if (ver_w > LCD_WIDTH)

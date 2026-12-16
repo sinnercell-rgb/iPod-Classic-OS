@@ -706,7 +706,7 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
 #if defined(IPOD_VIDEO) && LCD_STRIDEFORMAT == HORIZONTAL_STRIDE
     if (aa->width == 116 && aa->height == 116 &&
         gwps->display->getwidth() == 128 && gwps->display->getheight() == 150 &&
-        !strcmp((const char *)global_settings.wps_file, "Classic5"))
+        !strcmp((const char *)global_settings.wps_file, "Classic6"))
     {
         if (clear) gwps->display->clear_viewport();
         else classic_cover(gwps->display, bmp);

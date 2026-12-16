@@ -1,4 +1,4 @@
-"""Package an ipodvideo Rockbox zip with Classic 5 active at first boot."""
+"""Package an ipodvideo Rockbox zip with Classic 6 active at first boot."""
 from pathlib import Path
 import subprocess,tempfile,hashlib
 import zipfile,sys,struct,math
@@ -6,18 +6,18 @@ src,dst=map(Path,sys.argv[1:])
 here=Path(__file__).resolve().parent
 files={}
 def put(name,data):files['.rockbox/'+name]=data
-cfg="""root menu order: database, wps, coverflow, playlists, shuffleall, podcasts, videos, photos, weather, plugins, settings, files, system_menu, bookmarks, shortcuts, recording, radio
-sbs: /.rockbox/wps/Classic5.sbs
-wps: /.rockbox/wps/Classic5.wps
+cfg="""root menu order: database, videos, photos, podcasts, plugins, settings, shuffleall, wps, weather, coverflow, playlists, files, system_menu, bookmarks, shortcuts, recording, radio
+sbs: /.rockbox/wps/Classic6.sbs
+wps: /.rockbox/wps/Classic6.wps
 fms: -
 backdrop: -
-foreground color: 1D3035
-background color: FAFAF7
+foreground color: 111111
+background color: FFFFFF
 selector type: bar (gradient)
-line selector start color: 2B777A
-line selector end color: 185B60
+line selector start color: 65B9F7
+line selector end color: 146CC3
 line selector text color: FFFFFF
-font: /.rockbox/fonts/16-Adobe-Helvetica.fnt
+font: /.rockbox/fonts/16-Adobe-Helvetica-Bold.fnt
 show icons: off
 scrollbar: off
 statusbar: top
@@ -25,19 +25,25 @@ list separator height: off
 ui viewport: -
 """
 put('config.cfg',cfg)
-put('themes/Classic5.cfg',cfg)
+put('themes/Classic6.cfg',cfg)
 root=here.parent
 with tempfile.TemporaryDirectory() as tmp:
     for font in ['18-Adobe-Helvetica-Bold','12-Adobe-Helvetica','16-Adobe-Helvetica-Bold','16-Adobe-Helvetica']:
         source=root/'fonts'/(font+'.bdf')
         subprocess.run([root/'tools/convbdf','-f',source],cwd=tmp,check=True)
         put('fonts/'+font+'.fnt',(Path(tmp)/(font+'.fnt')).read_bytes())
-put('docs/Classic5-fonts.txt',source.read_bytes().split(b'STARTPROPERTIES')[0])
-put('docs/Classic5.txt',(here/'README.md').read_bytes())
+    # Four pixels of leading on either side leave the bitmap glyphs intact.
+    menu=Path(tmp)/'24-Classic6.bdf'
+    original=(root/'fonts/16-Adobe-Helvetica-Bold.bdf').read_bytes()
+    menu.write_bytes(original.replace(b'FONT_ASCENT 13',b'FONT_ASCENT 17').replace(b'FONT_DESCENT 3',b'FONT_DESCENT 7'))
+    subprocess.run([root/'tools/convbdf','-f',menu],cwd=tmp,check=True)
+    put('fonts/24-Classic6.fnt',menu.with_suffix('.fnt').read_bytes())
+put('docs/Classic6-fonts.txt' ,source.read_bytes().split(b'STARTPROPERTIES')[0])
+put('docs/Classic6.txt',(here/'README.md').read_bytes())
 put('docs/COPYING', (root/'docs/COPYING').read_bytes())
 files['Sync Weather.command']=(here/'Sync Weather.command').read_bytes()
 for script in sorted((here/'Mac').glob('*')):
-    if script.suffix in ('.command','.js'):files['Mac/'+script.name]=script.read_bytes()
+    if script.suffix == ".command":files['Mac/'+script.name]=script.read_bytes()
 files['Install.txt']=(here/'Install.txt').read_bytes()
 def blend(a,b,t):
     return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
@@ -45,16 +51,43 @@ def bmp(w,h,fn):
     data=b''.join(b''.join(bytes(fn(x,y)[::-1]) for x in range(w))+b'\0'*(-3*w%4) for y in reversed(range(h)))
     return struct.pack('<2sIHHIIIIHHIIIIII',b'BM',54+len(data),0,0,54,40,w,h,1,24,0,len(data),0,0,0,0)+data
 def base(x,y):
-    if y<25:return (231,237,235)
-    if y==25:return (202,211,209)
-    return (250,250,247)
+    if y<20:return blend((255,255,255),(197,201,206),y/19)
+    if y==20:return (130,136,142)
+    return (255,255,255)
 def playing(x,y):
-    # Recessed track for the dynamic blue fill.
-    if 13<=x<=306 and 189<=y<=200:
-        if x in (13,306) or y in (189,200):return (158,167,176)
-        return blend((186,194,204),(244,247,250),(y-190)/9)
+    if 54<=x<=265 and 206<=y<=217:
+        if x in (54,265) or y in (206,217):return (158,167,176)
+        return blend((186,194,204),(244,247,250),(y-207)/9)
     return base(x,y)
-put('wps/Classic5/playing.bmp',bmp(320,240,playing))
+def cover(x,y):
+    i,y=divmod(y,240)
+    sky,low,sun,land=[
+        ((34,30,89),(255,114,77),(255,221,146),(40,21,65)),
+        ((8,48,74),(49,204,194),(240,249,206),(4,53,94)),
+        ((240,76,51),(255,200,102),(255,238,175),(108,28,66)),
+        ((17,19,55),(134,91,193),(234,217,243),(17,12,53))][i]
+    c=blend(sky,low,min(1,y/153))
+    if (x-116)**2+(y-98)**2 < (47+7*i)**2: c=sun
+    for j in range(5):
+        edge=133+j*21+17*math.sin(x/49+j*2+i)+5*math.sin(x/14+i+j)
+        if y>edge: c=blend(low,land,.35+.16*j)
+    if i==1:
+        r=math.hypot(x-118,y-122)
+        c=blend(sky,low,y/240)
+        if r<113:
+            shine=.28*math.cos(2*math.atan2(y-122,x-118)+.6)**12
+            c=blend((12,18,24),(170,208,215),shine+.06*(int(r)%3))
+        if r<38:c=(227,85,54) if y<122 else (253,171,87)
+        if r<4:c=(15,20,25)
+    if i==2:
+        c=blend(low,sky,y/240)
+        for j in range(13):
+            if y>61+11*j+27*math.cos(x/33+j/4):
+                c=blend((251,224,174),(89,14,54),j/12)
+    g=((x*177+y*271+x*y*3)%9)-4
+    return tuple(min(255,max(0,k+g)) for k in c)
+put('wps/Classic6/carousel.bmp',bmp(240,960,cover))
+put('wps/Classic6/playing.bmp',bmp(320,240,playing))
 def note(x,y):
     return ((x-32)**2/12**2+(y-78)**2/9**2<=1 or (x-72)**2/12**2+(y-70)**2/9**2<=1 or
         37<=x<=43 and 29<=y<=78 or 77<=x<=83 and 21<=y<=70 or 37<=x<=83 and 36<=y+x*.2<=48)
@@ -99,18 +132,18 @@ def symbol(x,y):
     colors=[(0,0,0),(101,75,185),(64,87,115),(6,143,146),(40,131,197),(208,54,67),(223,116,36),(29,106,179),(69,91,113),(16,144,122)]
     return (255,255,255) if on else blend(blend(colors[i],(255,255,255),.34),colors[i],y/107)
 def panel(x,y):
-    return (241,244,243)
+    return (248,248,248)
 
 def polished(x,y):
-    # Original compact icon tiles: flat matte palette, no glossy reflections.
+
     i,y=divmod(y,108)
     X,Y=x-54,y-54
     d=math.hypot(max(abs(X)-35,0),max(abs(Y)-35,0))-11
     bg=panel(x,y)
-    if d>0:return bg
+    if d>0:return blend(bg,(50,60,78),max(0,1-d/6)*.23)
     c=symbol(x,108*i+y)
     if c==(255,255,255):return (250,250,247)
-    c=blend(c,(50,91,93),.48)
+    c=blend(c,(255,255,255),.25 if Y < -5-X*X/150 else .01)
     return blend(c,bg,.35) if d>-1 else c
 def fallback(x,y):
     if x<6 or x>=122:return (255,255,255)
@@ -121,9 +154,9 @@ def fallback(x,y):
     c=tile((x-6)*108//116,min(v,2*h-1-v)*108//h)
     return c if v<h else blend((255,255,255),c,.3*((h+27-v)/27)**2)
 def progress(x,y):
-    return (32,103,109) if y in (0,9) else (43,119,122)
-put('wps/Classic5/progress.bmp',bmp(292,10,progress))
-put('wps/Classic5/icons.bmp',bmp(108,1620,polished))
+    return blend((107,202,255),(18,97,192),y/9)
+put('wps/Classic6/progress.bmp',bmp(210,10,progress))
+put('wps/Classic6/icons.bmp',bmp(108,1620,polished))
 
 def battery(x,y):
     i,y=divmod(y,14)
@@ -135,14 +168,14 @@ def battery(x,y):
 def transport(x,y):
     i,y=divmod(y,14)
     lit=(i==0 and 1<x<13 and abs(y-6.5)<(14-x)*.58 or i==1 and x in (2,3,4,8,9,10))
-    return (36,107,112) if lit else (255,0,255)
-put('wps/Classic5/battery.bmp',bmp(30,154,battery))
-put('wps/Classic5/play.bmp',bmp(14,28,transport))
+    return (23,125,214) if lit else (255,0,255)
+put('wps/Classic6/battery.bmp',bmp(30,154,battery))
+put('wps/Classic6/play.bmp',bmp(14,28,transport))
 put('rocks/demos/pictureflow_emptyslide.bmp',bmp(100,100,lambda x,y:tile(x+4,y+4)))
-put('wps/Classic5/header.bmp'  ,bmp(320,240,base))
-put('wps/Classic5/note.bmp',bmp(128,150,fallback))
-put('wps/Classic5/panel.bmp',bmp(139,214,panel))
-for ext in ('sbs','wps'):put('wps/Classic5.'+ext,(here/('Classic5.'+ext)).read_bytes())
+put('wps/Classic6/header.bmp'  ,bmp(320,240,base))
+put('wps/Classic6/note.bmp',bmp(128,150,fallback))
+put('wps/Classic6/panel.bmp',bmp(139,214,panel))
+for ext in ('sbs','wps'):put('wps/Classic6.'+ext,(here/('Classic6.'+ext)).read_bytes())
 if src.resolve() == dst.resolve(): raise ValueError("Choose a separate output archive")
 with zipfile.ZipFile(src) as z:
     if z.testzip() is not None or b'Target: ipodvideo\n' not in z.read('.rockbox/rockbox-info.txt'): raise ValueError("Expected an intact ipodvideo archive")

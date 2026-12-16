@@ -493,6 +493,8 @@ static int classic_shuffle(void *unused)
         struct playlist_insert_context batch;
         if (playlist_insert_context_create(NULL,&batch,PLAYLIST_INSERT_LAST,false,true) == 0) {
             do {
+                if (!strncasecmp(scan.result,"/Podcasts/",10) ||
+                    !strncasecmp(scan.result,"/Audiobooks/",12)) continue;
                 if (playlist_insert_context_add(&batch,scan.result)<0) break;
                 count++;
             } while (tagcache_get_next(&scan,path,sizeof(path)));

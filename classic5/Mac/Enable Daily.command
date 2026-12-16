@@ -9,9 +9,9 @@ domain="gui/$(id -u)"
 shopt -s nullglob
 targets=()
 for f in /Volumes/*/.rockbox/rockbox-info.txt;do
-    if grep -qx 'Target: ipodvideo' "$f" && grep -qx 'Version: Classic-5.0-RC3' "$f";then targets+=("${f%/*}");fi
+    if grep -qx 'Target: ipodvideo' "$f" && grep -qx 'Version: Classic-6.0-RC1' "$f";then targets+=("${f%/*}");fi
 done
-[[ ${#targets[@]} = 1 ]] || { echo "Connect exactly one RC3 iPod.";exit 1; }
+[[ ${#targets[@]} = 1 ]] || { echo "Connect exactly one v6RC1 iPod.";exit 1; }
 root=${targets[0]}
 [[ ! -L "$root" && ! -L "$root/classic-pair.txt" ]] || exit 1
 say -v '?' | grep -E '[[:space:]]en[_-](GB|US)[[:space:]]' || { echo "Install an English voice in macOS first.";exit 1; }
@@ -36,10 +36,10 @@ plutil -insert StandardOutPath -string "$home/Daily.log" "$p"
 plutil -insert StandardErrorPath -string "$home/Errors.log" "$p"
 plutil -lint "$p"
 launchctl bootout "$domain/$id" 2>/dev/null || true
-cp 'Daily.command' Brief.js '../Sync Weather.command' "$home/"
+cp 'Daily.command' '../Sync Weather.command' "$home/"
 mv "$p" "$plist"
-echo "Generating your first episode. Keep the iPod connected."
+echo "Checking for a dated English transcript and updating Weather. Keep the iPod connected."
 /bin/bash "$home/Daily.command" || echo "Check network, permissions and device space. The agent will retry."
 launchctl bootstrap "$domain" "$plist"
-echo "Enabled. Look in Podcasts. Check Audio and Errors.log here if needed."
+echo "Enabled. Add Brief-YYYY-MM-DD.txt to Inbox for each episode. Check Audio and Errors.log here if needed."
 open "$home"
